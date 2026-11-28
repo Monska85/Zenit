@@ -1,0 +1,667 @@
+{
+  "description": "settings_reset with keep_wifi true puts every setting back to its default and brings back the ready-made favorites, but keeps the stored network and the token, works over WiFi and leaves the WiFi client connected; keep_wifi false or missing is the reset that forgets the network, USB only; keep_wifi must be a boolean.",
+  "steps": [
+    {
+      "advance_ms": 1100
+    },
+    {
+      "control": "!token abcdefghij012345"
+    },
+    {
+      "control": "!store-wifi ssid=HomeNet password=correct-horse"
+    },
+    {
+      "send": {
+        "seq": 1,
+        "cmd": "settings_set",
+        "hold_seconds": 60,
+        "twinkle_strength": 30,
+        "wifi_power": "11",
+        "update_mode": "off",
+        "timezone": "EST5",
+        "network_login": true
+      },
+      "expect": {
+        "seq": 1,
+        "ok": true,
+        "settings": {
+          "brightness": 60,
+          "effect": "static",
+          "color": "white",
+          "colors": [
+            "red",
+            "green",
+            "blue",
+            "white"
+          ],
+          "color_set": "christmas",
+          "hold_seconds": 60,
+          "period_seconds": 8,
+          "breath_pattern": "4-7-8",
+          "floor": 20,
+          "twinkle_strength": 30,
+          "timer_minutes": 0,
+          "wifi_power": "11",
+          "update_mode": "off",
+          "update_firmware": true,
+          "update_web": true,
+          "check_hours": 6,
+          "install_start": 0,
+          "install_end": 0,
+          "timezone": "EST5",
+          "time_sync_hours": 6,
+          "ntp_server": "pool.ntp.org",
+          "network_login": true,
+          "token": "abcdefghij012345"
+        }
+      }
+    },
+    {
+      "send": {
+        "seq": 2,
+        "cmd": "favorite_start",
+        "id": 1
+      },
+      "expect": {
+        "seq": 2,
+        "ok": true,
+        "favorites": [
+          {
+            "id": 1,
+            "name": "Starry night",
+            "effect": "shooting_star",
+            "brightness": 60,
+            "color": "white"
+          },
+          {
+            "id": 2,
+            "name": "Christmas",
+            "effect": "christmas",
+            "brightness": 60,
+            "color_set": "christmas",
+            "hold_seconds": 30
+          }
+        ],
+        "start": 1
+      }
+    },
+    {
+      "event": "wifi_open"
+    },
+    {
+      "control": "!random ffeeddccbbaa99887766554433221100"
+    },
+    {
+      "send": {
+        "seq": 3,
+        "cmd": "auth_challenge"
+      },
+      "expect": {
+        "seq": 3,
+        "ok": true,
+        "nonce": "ffeeddccbbaa99887766554433221100"
+      },
+      "transport": "wifi"
+    },
+    {
+      "send": {
+        "seq": 4,
+        "cmd": "auth",
+        "hmac": "b447900eef2763115d1c10add754ed0542d884a5a7b5d0eb895ea497e9c827f4"
+      },
+      "expect": {
+        "seq": 4,
+        "ok": true
+      },
+      "transport": "wifi"
+    },
+    {
+      "note": "keep_wifi must be a boolean, on both transports",
+      "send": {
+        "seq": 5,
+        "cmd": "settings_reset",
+        "keep_wifi": "yes"
+      },
+      "expect": {
+        "seq": 5,
+        "ok": false,
+        "error": "bad_request"
+      },
+      "transport": "wifi"
+    },
+    {
+      "send": {
+        "seq": 6,
+        "cmd": "settings_reset",
+        "keep_wifi": null
+      },
+      "expect": {
+        "seq": 6,
+        "ok": false,
+        "error": "bad_request"
+      },
+      "transport": "wifi"
+    },
+    {
+      "send": {
+        "seq": 7,
+        "cmd": "settings_reset",
+        "keep_wifi": 1
+      },
+      "expect": {
+        "seq": 7,
+        "ok": false,
+        "error": "bad_request"
+      }
+    },
+    {
+      "note": "forgetting the network stays USB only",
+      "send": {
+        "seq": 8,
+        "cmd": "settings_reset",
+        "keep_wifi": false
+      },
+      "expect": {
+        "seq": 8,
+        "ok": false,
+        "error": "usb_only"
+      },
+      "transport": "wifi"
+    },
+    {
+      "send": {
+        "seq": 9,
+        "cmd": "settings_reset"
+      },
+      "expect": {
+        "seq": 9,
+        "ok": false,
+        "error": "usb_only"
+      },
+      "transport": "wifi"
+    },
+    {
+      "send": {
+        "seq": 10,
+        "cmd": "settings_get"
+      },
+      "expect": {
+        "seq": 10,
+        "ok": true,
+        "settings": {
+          "brightness": 60,
+          "effect": "static",
+          "color": "white",
+          "colors": [
+            "red",
+            "green",
+            "blue",
+            "white"
+          ],
+          "color_set": "christmas",
+          "hold_seconds": 60,
+          "period_seconds": 8,
+          "breath_pattern": "4-7-8",
+          "floor": 20,
+          "twinkle_strength": 30,
+          "timer_minutes": 0,
+          "wifi_power": "11",
+          "update_mode": "off",
+          "update_firmware": true,
+          "update_web": true,
+          "check_hours": 6,
+          "install_start": 0,
+          "install_end": 0,
+          "timezone": "EST5",
+          "time_sync_hours": 6,
+          "ntp_server": "pool.ntp.org",
+          "network_login": true
+        }
+      },
+      "transport": "wifi"
+    },
+    {
+      "note": "every setting back to its default, the token left out over WiFi; the client stays connected",
+      "send": {
+        "seq": 11,
+        "cmd": "settings_reset",
+        "keep_wifi": true
+      },
+      "expect": {
+        "seq": 11,
+        "ok": true,
+        "settings": {
+          "brightness": 60,
+          "effect": "static",
+          "color": "white",
+          "colors": [
+            "red",
+            "green",
+            "blue",
+            "white"
+          ],
+          "color_set": "christmas",
+          "hold_seconds": 30,
+          "period_seconds": 8,
+          "breath_pattern": "4-7-8",
+          "floor": 20,
+          "twinkle_strength": 20,
+          "timer_minutes": 0,
+          "wifi_power": "auto",
+          "update_mode": "automatic",
+          "update_firmware": true,
+          "update_web": true,
+          "check_hours": 6,
+          "install_start": 0,
+          "install_end": 0,
+          "timezone": "UTC0",
+          "time_sync_hours": 6,
+          "ntp_server": "pool.ntp.org",
+          "network_login": false
+        }
+      },
+      "transport": "wifi",
+      "close": false
+    },
+    {
+      "note": "a resent copy gets the same reply",
+      "send": {
+        "seq": 11,
+        "cmd": "settings_reset",
+        "keep_wifi": true
+      },
+      "expect": {
+        "seq": 11,
+        "ok": true,
+        "settings": {
+          "brightness": 60,
+          "effect": "static",
+          "color": "white",
+          "colors": [
+            "red",
+            "green",
+            "blue",
+            "white"
+          ],
+          "color_set": "christmas",
+          "hold_seconds": 30,
+          "period_seconds": 8,
+          "breath_pattern": "4-7-8",
+          "floor": 20,
+          "twinkle_strength": 20,
+          "timer_minutes": 0,
+          "wifi_power": "auto",
+          "update_mode": "automatic",
+          "update_firmware": true,
+          "update_web": true,
+          "check_hours": 6,
+          "install_start": 0,
+          "install_end": 0,
+          "timezone": "UTC0",
+          "time_sync_hours": 6,
+          "ntp_server": "pool.ntp.org",
+          "network_login": false
+        }
+      },
+      "transport": "wifi",
+      "close": false
+    },
+    {
+      "note": "the network is kept",
+      "send": {
+        "seq": 12,
+        "cmd": "status"
+      },
+      "expect": {
+        "seq": 12,
+        "ok": true,
+        "light": {
+          "on": true,
+          "effect": "static",
+          "color": "white",
+          "lightness": 60.0,
+          "power_scale": 100,
+          "timer": null
+        },
+        "wifi": {
+          "state": "connecting",
+          "ssid": "HomeNet",
+          "rssi": null,
+          "ip": null,
+          "hostname": "zenit-0000"
+        },
+        "time": {
+          "synced": false,
+          "epoch": null,
+          "local_minute": null
+        },
+        "update": {
+          "mode": "automatic",
+          "state": "idle",
+          "available": null,
+          "last_check": null,
+          "last_result": "never",
+          "progress": null,
+          "trial": false,
+          "skipped": null,
+          "rolled_back": null,
+          "target": null,
+          "web": {
+            "state": "ok",
+            "version": "1.0.0",
+            "available": null,
+            "last_result": {
+              "$any": "string"
+            },
+            "retry_in": null
+          }
+        }
+      },
+      "transport": "wifi"
+    },
+    {
+      "note": "the ready-made favorites, none marked",
+      "send": {
+        "seq": 13,
+        "cmd": "favorites"
+      },
+      "expect": {
+        "seq": 13,
+        "ok": true,
+        "favorites": [
+          {
+            "id": 1,
+            "name": "Starry night",
+            "effect": "shooting_star",
+            "brightness": 60,
+            "color": "white"
+          },
+          {
+            "id": 2,
+            "name": "Christmas",
+            "effect": "christmas",
+            "brightness": 60,
+            "color_set": "christmas",
+            "hold_seconds": 30
+          }
+        ],
+        "start": null
+      },
+      "transport": "wifi"
+    },
+    {
+      "note": "the token is kept",
+      "send": {
+        "seq": 14,
+        "cmd": "settings_get"
+      },
+      "expect": {
+        "seq": 14,
+        "ok": true,
+        "settings": {
+          "brightness": 60,
+          "effect": "static",
+          "color": "white",
+          "colors": [
+            "red",
+            "green",
+            "blue",
+            "white"
+          ],
+          "color_set": "christmas",
+          "hold_seconds": 30,
+          "period_seconds": 8,
+          "breath_pattern": "4-7-8",
+          "floor": 20,
+          "twinkle_strength": 20,
+          "timer_minutes": 0,
+          "wifi_power": "auto",
+          "update_mode": "automatic",
+          "update_firmware": true,
+          "update_web": true,
+          "check_hours": 6,
+          "install_start": 0,
+          "install_end": 0,
+          "timezone": "UTC0",
+          "time_sync_hours": 6,
+          "ntp_server": "pool.ntp.org",
+          "network_login": false,
+          "token": "abcdefghij012345"
+        }
+      }
+    },
+    {
+      "send": {
+        "seq": 15,
+        "cmd": "settings_set",
+        "wifi_power": "8.5",
+        "check_hours": 12
+      },
+      "expect": {
+        "seq": 15,
+        "ok": true,
+        "settings": {
+          "brightness": 60,
+          "effect": "static",
+          "color": "white",
+          "colors": [
+            "red",
+            "green",
+            "blue",
+            "white"
+          ],
+          "color_set": "christmas",
+          "hold_seconds": 30,
+          "period_seconds": 8,
+          "breath_pattern": "4-7-8",
+          "floor": 20,
+          "twinkle_strength": 20,
+          "timer_minutes": 0,
+          "wifi_power": "8.5",
+          "update_mode": "automatic",
+          "update_firmware": true,
+          "update_web": true,
+          "check_hours": 12,
+          "install_start": 0,
+          "install_end": 0,
+          "timezone": "UTC0",
+          "time_sync_hours": 6,
+          "ntp_server": "pool.ntp.org",
+          "network_login": false,
+          "token": "abcdefghij012345"
+        }
+      }
+    },
+    {
+      "note": "over USB the reply holds the kept token, and the WiFi client stays connected",
+      "send": {
+        "seq": 16,
+        "cmd": "settings_reset",
+        "keep_wifi": true
+      },
+      "expect": {
+        "seq": 16,
+        "ok": true,
+        "settings": {
+          "brightness": 60,
+          "effect": "static",
+          "color": "white",
+          "colors": [
+            "red",
+            "green",
+            "blue",
+            "white"
+          ],
+          "color_set": "christmas",
+          "hold_seconds": 30,
+          "period_seconds": 8,
+          "breath_pattern": "4-7-8",
+          "floor": 20,
+          "twinkle_strength": 20,
+          "timer_minutes": 0,
+          "wifi_power": "auto",
+          "update_mode": "automatic",
+          "update_firmware": true,
+          "update_web": true,
+          "check_hours": 6,
+          "install_start": 0,
+          "install_end": 0,
+          "timezone": "UTC0",
+          "time_sync_hours": 6,
+          "ntp_server": "pool.ntp.org",
+          "network_login": false,
+          "token": "abcdefghij012345"
+        }
+      },
+      "close": false
+    },
+    {
+      "send": {
+        "seq": 17,
+        "cmd": "status"
+      },
+      "expect": {
+        "seq": 17,
+        "ok": true,
+        "light": {
+          "on": true,
+          "effect": "static",
+          "color": "white",
+          "lightness": 60.0,
+          "power_scale": 100,
+          "timer": null
+        },
+        "wifi": {
+          "state": "connecting",
+          "ssid": "HomeNet",
+          "rssi": null,
+          "ip": null,
+          "hostname": "zenit-0000"
+        },
+        "time": {
+          "synced": false,
+          "epoch": null,
+          "local_minute": null
+        },
+        "update": {
+          "mode": "automatic",
+          "state": "idle",
+          "available": null,
+          "last_check": null,
+          "last_result": "never",
+          "progress": null,
+          "trial": false,
+          "skipped": null,
+          "rolled_back": null,
+          "target": null,
+          "web": {
+            "state": "ok",
+            "version": "1.0.0",
+            "available": null,
+            "last_result": {
+              "$any": "string"
+            },
+            "retry_in": null
+          }
+        }
+      }
+    },
+    {
+      "control": "!random 000102030405060708090a0b0c0d0e0f"
+    },
+    {
+      "note": "keep_wifi false is the reset of a request without the field: the network forgotten, a new token",
+      "send": {
+        "seq": 18,
+        "cmd": "settings_reset",
+        "keep_wifi": false
+      },
+      "expect": {
+        "seq": 18,
+        "ok": true,
+        "settings": {
+          "brightness": 60,
+          "effect": "static",
+          "color": "white",
+          "colors": [
+            "red",
+            "green",
+            "blue",
+            "white"
+          ],
+          "color_set": "christmas",
+          "hold_seconds": 30,
+          "period_seconds": 8,
+          "breath_pattern": "4-7-8",
+          "floor": 20,
+          "twinkle_strength": 20,
+          "timer_minutes": 0,
+          "wifi_power": "auto",
+          "update_mode": "automatic",
+          "update_firmware": true,
+          "update_web": true,
+          "check_hours": 6,
+          "install_start": 0,
+          "install_end": 0,
+          "timezone": "UTC0",
+          "time_sync_hours": 6,
+          "ntp_server": "pool.ntp.org",
+          "network_login": false,
+          "token": "abcdefghijklmnop"
+        }
+      },
+      "close": true
+    },
+    {
+      "send": {
+        "seq": 19,
+        "cmd": "status"
+      },
+      "expect": {
+        "seq": 19,
+        "ok": true,
+        "light": {
+          "on": true,
+          "effect": "static",
+          "color": "white",
+          "lightness": 60.0,
+          "power_scale": 100,
+          "timer": null
+        },
+        "wifi": {
+          "state": "not_configured",
+          "ssid": null,
+          "rssi": null,
+          "ip": null,
+          "hostname": "zenit-0000"
+        },
+        "time": {
+          "synced": false,
+          "epoch": null,
+          "local_minute": null
+        },
+        "update": {
+          "mode": "automatic",
+          "state": "idle",
+          "available": null,
+          "last_check": null,
+          "last_result": "never",
+          "progress": null,
+          "trial": false,
+          "skipped": null,
+          "rolled_back": null,
+          "target": null,
+          "web": {
+            "state": "ok",
+            "version": "1.0.0",
+            "available": null,
+            "last_result": {
+              "$any": "string"
+            },
+            "retry_in": null
+          }
+        }
+      }
+    }
+  ]
+}

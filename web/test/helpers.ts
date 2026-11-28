@@ -331,6 +331,12 @@ export class FakeBoard {
     return kind === "usb" ? { ...this.settings, token: this.token } : this.settings;
   }
 
+  /** Whether this board's `info` lists the reset that keeps the WiFi network. */
+  resetKeepsWifi(): boolean {
+    const features = this.info["features"];
+    return Array.isArray(features) && features.includes("reset_keep_wifi");
+  }
+
   answer = (request: JsonObject, kind: "usb" | "websocket" = "websocket"): Array<Record<string, unknown>> => {
     this.requests.push(request);
     if (this.silent) return [];
@@ -347,7 +353,12 @@ export class FakeBoard {
     )
       return fail("unauthorized");
     const usbOnly = ["settings_reset", "wifi_forget", "token_regenerate"];
-    if (kind === "websocket" && usbOnly.includes(cmd)) return fail("usb_only");
+    // A reset that keeps the WiFi network works over WiFi, on a board that lists it; an older board knows no such field
+    const keepWifi = cmd === "settings_reset" && "keep_wifi" in request;
+    if (keepWifi && !this.resetKeepsWifi()) return fail("bad_request");
+    if (keepWifi && typeof request["keep_wifi"] !== "boolean") return fail("bad_request");
+    const keeping = keepWifi && request["keep_wifi"] === true;
+    if (kind === "websocket" && usbOnly.includes(cmd) && !keeping) return fail("usb_only");
     const { seq: _seq, cmd: _cmd, ...fields } = request;
     void _seq;
     void _cmd;
@@ -393,6 +404,12 @@ export class FakeBoard {
           this.start = null;
         }
         if (this.wifi) this.settings = { ...this.settings, ...structuredClone(BOARD_SETTINGS) };
+        // Without keep_wifi the board forgets its network and makes a new token (USB only, so no WiFi client to close)
+        if (this.wifi && !keeping) {
+          this.wifi = { ...this.wifi, state: "not_configured", ssid: null, rssi: null, ip: null };
+          this.tokens++;
+          this.token = `regenerated${String(this.tokens).padStart(5, "0")}`;
+        }
         if (this.resetFailsAfter) return fail("storage_error");
         return [{ seq, ok: true, settings: this.shownSettings(kind) }];
       case "wifi_forget":

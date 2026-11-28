@@ -168,7 +168,7 @@ describe("BoardSession.setPower and resetSettings", () => {
   it("resets and shows the defaults", async () => {
     const { session, board } = await connected(new FakeBoard(), null, "usb");
     await session.setSettings({ brightness: 5 });
-    await session.resetSettings();
+    await session.resetSettings(false);
     expect(commands(board).slice(-2)).toEqual(["settings_reset", "status"]);
     expect(session.getState().settings?.brightness).toBe(60);
   });
@@ -179,7 +179,7 @@ describe("BoardSession.setPower and resetSettings", () => {
     const { session } = await connected(board, null, "usb");
     await session.deleteFavorite(1);
     await session.setStartFavorite(2);
-    await session.resetSettings();
+    await session.resetSettings(false);
     expect(commands(board).slice(-3)).toEqual(["settings_reset", "favorites", "status"]);
     expect(session.getState().favorites?.map((f) => f.name)).toEqual(["Starry night", "Christmas"]);
     expect(session.getState().start).toBeNull();
@@ -191,7 +191,7 @@ describe("BoardSession.setPower and resetSettings", () => {
     await session.setSettings({ brightness: 5 });
     await session.deleteFavorite(1);
     board.resetFailsAfter = true;
-    await session.resetSettings();
+    await session.resetSettings(false);
     expect(commands(board).slice(-4)).toEqual(["settings_reset", "settings_get", "favorites", "status"]);
     const state = session.getState();
     expect(state.settings?.brightness).toBe(60);
@@ -199,10 +199,38 @@ describe("BoardSession.setPower and resetSettings", () => {
     expect(said(state.error)).toContain("could not save");
   });
 
+  it("asks a board that offers it to keep the WiFi network, over WiFi too", async () => {
+    const board = new FakeBoard().withFavorites();
+    board.info["features"] = ["reset_keep_wifi"];
+    board.settings["network_login"] = false;
+    const { session } = await connected(board);
+    await session.setSettings({ brightness: 5 });
+    await session.resetSettings(true);
+    expect(board.requests.find((request) => request["cmd"] === "settings_reset")).toMatchObject({ keep_wifi: true });
+    expect(commands(board).slice(-3)).toEqual(["settings_reset", "favorites", "status"]);
+    expect(session.getState()).toMatchObject({ phase: "connected", error: null });
+    expect(session.getState().settings?.brightness).toBe(60);
+  });
+
+  it("sends the reset with no field to forget the network, or to a board from before keep_wifi", async () => {
+    for (const [features, keep] of [
+      [["reset_keep_wifi"], false],
+      [undefined, true],
+    ] as const) {
+      const board = new FakeBoard();
+      if (features) board.info["features"] = [...features];
+      const { session } = await connected(board, null, "usb");
+      await session.resetSettings(keep);
+      const request = board.requests.find((item) => item["cmd"] === "settings_reset");
+      expect(request && Object.keys(request).sort()).toEqual(["cmd", "seq"]);
+      expect(session.getState().error).toBeNull();
+    }
+  });
+
   it("says a reset needs USB when the board says so", async () => {
     const { session, board } = await connected();
     board.errors.set("settings_reset", "usb_only");
-    await session.resetSettings();
+    await session.resetSettings(false);
     expect(said(session.getState().error)).toBe("This works only with a USB cable.");
     expect(session.getState().phase).toBe("connected");
   });
@@ -480,7 +508,7 @@ describe("late replies of an old connection", () => {
   it.each([
     ["settings_set", (session: BoardSession) => session.setSettings({ brightness: 5 })],
     ["light", (session: BoardSession) => session.setPower(false)],
-    ["settings_reset", (session: BoardSession) => session.resetSettings()],
+    ["settings_reset", (session: BoardSession) => session.resetSettings(false)],
   ])("does not change the new connection when the %s reply comes after a reconnect", async (command, act) => {
     const first = new FakeBoard();
     const firstTransport = first.transport();

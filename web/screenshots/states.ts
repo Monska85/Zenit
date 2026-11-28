@@ -66,6 +66,30 @@ function networkBoard(patch: (board: FakeBoard) => void = () => undefined): Fake
   });
 }
 
+/** The board's reset can keep the WiFi network, as from the firmware that lists `reset_keep_wifi`. */
+const keepsWifi = (fake: FakeBoard): void => {
+  fake.info["features"] = ["reset_keep_wifi"];
+};
+
+/** Opens the reset dialog over USB, on a board whose reset can keep the WiFi network. */
+async function resetDialogOverUsb(
+  page: Page,
+  connect = "Connect with USB",
+  device = "Device",
+  reset = "Reset to defaults",
+) {
+  await mockBoard(page, networkBoard(keepsWifi));
+  await installFakeSerial(page, MOCK_USB_URL);
+  await page.goto("/");
+  await page.getByRole("button", { name: connect }).click();
+  await expect(page.getByTestId("connection")).toContainText("USB");
+  await page.getByRole("link", { name: device }).click();
+  await page.getByRole("button", { name: reset }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 /** Opens the Device view of `fake` over WiFi. */
 async function deviceOverWifi(page: Page, fake: FakeBoard): Promise<Mock> {
   const mock = await mockBoard(page, fake);
@@ -419,15 +443,26 @@ export const STATES: State[] = [
   },
   {
     name: "device-reset",
+    dark: true,
     reach: async (page) => {
-      await mockBoard(page, board());
-      await installFakeSerial(page, MOCK_USB_URL);
-      await page.goto("/");
-      await page.getByRole("button", { name: "Connect with USB" }).click();
-      await expect(page.getByRole("button", { name: /^Connection: (WiFi|USB)/ })).toBeVisible();
-      await page.getByRole("link", { name: "Device" }).click();
+      await resetDialogOverUsb(page);
+    },
+  },
+  {
+    name: "device-reset-forget",
+    dark: true,
+    reach: async (page) => {
+      const dialog = await resetDialogOverUsb(page);
+      await dialog.getByRole("checkbox", { name: "Also forget the WiFi network" }).check();
+      await expect(dialog).toContainText("Zenit leaves your WiFi network");
+    },
+  },
+  {
+    name: "device-reset-wifi",
+    reach: async (page) => {
+      await deviceOverWifi(page, networkBoard(keepsWifi));
       await page.getByRole("button", { name: "Reset to defaults" }).click();
-      await expect(page.getByRole("alertdialog")).toBeVisible();
+      await expect(page.getByRole("alertdialog")).toContainText("connect with the USB cable");
     },
   },
   {
@@ -692,6 +727,19 @@ function italianStates(): State[] {
         await device(page);
         await page.getByText(it("device:advanced.title"), { exact: true }).click();
         await expect(page.getByRole("region", { name: it("device:time.title"), exact: true })).toBeVisible();
+      },
+    },
+    {
+      name: "it-device-reset-forget",
+      reach: async (page) => {
+        const dialog = await resetDialogOverUsb(
+          page,
+          it("connect:usb.connect"),
+          it("common:tabs.device"),
+          it("device:maintenance.reset.button"),
+        );
+        await dialog.getByRole("checkbox", { name: it("device:maintenance.reset.forgetWifi") }).check();
+        await expect(dialog).toContainText(it("device:maintenance.reset.forgetWarning"));
       },
     },
     {

@@ -53,8 +53,12 @@ test("shows the WiFi and update state of the simulator, and sends USB-only actio
   await expect(page.getByText("Zenit needs WiFi to look for and install updates.")).toBeVisible();
   await expect(page.getByTestId("token-usb-note")).toBeVisible();
   await expect(page.getByTestId("token")).toHaveCount(0);
-  await expect(page.getByText("Resetting needs a USB cable.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Reset to defaults" })).toHaveCount(0);
+  // The reset that keeps the WiFi network works from here; forgetting the network needs the cable
+  await page.getByRole("button", { name: "Reset to defaults" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("To also make Zenit forget its WiFi network, connect with the USB cable.");
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
 });
 
 test("changes a board setting when it is chosen, and the board keeps it", async ({ page, servedSimulator }) => {

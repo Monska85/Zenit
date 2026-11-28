@@ -36,6 +36,7 @@ import {
   installAction,
   updateBusy,
 } from "../src/device/update";
+import { keepsWifi, resetMode } from "../src/device/reset";
 import { settingsProblem } from "../src/light/model";
 import type { UpdateStatus, WebAppStatus } from "../src/protocol/types";
 import {
@@ -513,5 +514,26 @@ describe("firmwareSummary", () => {
     expect(firmwareSummary(null, null, "newer")).toBe("Newer than published");
     expect(firmwareSummary(null, null, "unknown")).toBeNull();
     expect(firmwareSummary(null, null, null)).toBeNull();
+  });
+});
+
+describe("what Reset to defaults offers", () => {
+  const info = (features?: string[]) => toInfo({ ...INFO, ...(features ? { features } : {}) } as unknown as JsonObject);
+  it("lets a board that keeps the WiFi choose over USB, and keep it over WiFi", () => {
+    expect(resetMode(info(["reset_keep_wifi"]), "usb")).toBe("choose");
+    expect(resetMode(info(["reset_keep_wifi", "other"]), "websocket")).toBe("keep");
+  });
+  it("gives a board from before it today's reset over USB and nothing over WiFi", () => {
+    for (const features of [undefined, [], ["other"]]) {
+      expect(resetMode(info(features), "usb")).toBe("forget");
+      expect(resetMode(info(features), "websocket")).toBe("needs-usb");
+    }
+  });
+  it("keeps the WiFi unless the box asks to forget it, and never on a board from before it", () => {
+    expect(keepsWifi("choose", false)).toBe(true);
+    expect(keepsWifi("choose", true)).toBe(false);
+    expect(keepsWifi("keep", true)).toBe(true);
+    expect(keepsWifi("forget", false)).toBe(false);
+    expect(keepsWifi("needs-usb", false)).toBe(false);
   });
 });

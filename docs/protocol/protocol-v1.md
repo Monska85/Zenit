@@ -76,7 +76,7 @@ What the board is and what it supports. No fields.
 
 ```text
 > {"seq":1,"cmd":"info"}
-< {"seq":1,"ok":true,"protocol":1,"firmware":"1.0.0","board":"esp32c3","boot_id":2864434397,"colors":["white","red","green","blue"],"effects":["static","color_change","breathing","twinkle","fall_asleep","christmas","shooting_star","guided_breathing","jingle","hop"],"effect_settings":{"static":["color"],"color_change":["colors","hold_seconds"],"breathing":["color","period_seconds","floor"],"twinkle":["color","twinkle_strength"],"fall_asleep":["color","floor"],"christmas":["color_set","hold_seconds"],"shooting_star":["color"],"guided_breathing":["color","breath_pattern","floor"],"jingle":["color_set"],"hop":["color_set"]},"color_sets":["christmas","ice","aurora","sunset","all"],"breath_patterns":["4-7-8","box"],"power_limit_mw":1000,"memory":{"free":182340,"largest":110580},"nvs":{"used":96,"free":408},"limits":{"line":1024,"favorites":6,"favorite_name":20}}
+< {"seq":1,"ok":true,"protocol":1,"firmware":"1.0.0","board":"esp32c3","boot_id":2864434397,"colors":["white","red","green","blue"],"effects":["static","color_change","breathing","twinkle","fall_asleep","christmas","shooting_star","guided_breathing","jingle","hop"],"effect_settings":{"static":["color"],"color_change":["colors","hold_seconds"],"breathing":["color","period_seconds","floor"],"twinkle":["color","twinkle_strength"],"fall_asleep":["color","floor"],"christmas":["color_set","hold_seconds"],"shooting_star":["color"],"guided_breathing":["color","breath_pattern","floor"],"jingle":["color_set"],"hop":["color_set"]},"color_sets":["christmas","ice","aurora","sunset","all"],"breath_patterns":["4-7-8","box"],"power_limit_mw":1000,"memory":{"free":182340,"largest":110580},"nvs":{"used":96,"free":408},"limits":{"line":1024,"favorites":6,"favorite_name":20},"features":["reset_keep_wifi"]}
 ```
 
 | Field             | Meaning                                                                                                                                                     |
@@ -94,6 +94,7 @@ What the board is and what it supports. No fields.
 | `memory`          | `free` bytes and the `largest` allocatable block, for diagnosis; `0` for both in the simulator.                                                             |
 | `nvs`             | `used` and `free` entries of the settings memory, for diagnosis; `0` for both in the simulator.                                                             |
 | `limits`          | `line`: the longest line the board reads. From the firmware with [favorites](#favorites): `favorites`, the most favorites the board keeps (6), and `favorite_name`, the longest name in characters (20). A firmware from before leaves both out, and a client then shows no favorites. |
+| `features`        | Optional. Additions to protocol 1 that a client offers only when the board lists them, as open words: a client ignores a word it does not know. `reset_keep_wifi`: [`settings_reset`](#settings_reset) takes `keep_wifi`. A firmware from before this field leaves it out, and a client then offers none of them. |
 
 A client offers only the colors, effects, color sets and breathing patterns the board lists, so later firmware can add them.
 
@@ -182,7 +183,17 @@ The reply holds `light`, as in `status`.
 
 ### `settings_reset`
 
-Puts every setting back to its default, brings back the two ready-made [favorites](#favorites) with none marked to turn on with, forgets the WiFi network (a download that is running stops with `unreachable`) and makes a new token, which ends the WiFi client's login at once and closes its connection after the reply. No fields. USB only: over WiFi the reply is `usb_only`. The reply holds `settings` after the reset. The light fades to the default configuration. A firmware from before the WiFi and updates milestone puts the light settings back and has no network or token to forget. If the settings cannot be saved the reply is `storage_error` and nothing changes. The favorites are a separate record, written after the settings: if only that write fails, the reply is `storage_error` with the settings already reset (the favorites are as they were).
+Puts every setting back to its default and brings back the two ready-made [favorites](#favorites) with none marked to turn on with. One optional field, `keep_wifi`, from the firmware that lists `reset_keep_wifi` in `info.features`:
+
+- **Without `keep_wifi`, or `false`:** the board also forgets the WiFi network (a download that is running stops with `unreachable`) and makes a new token, which ends the WiFi client's login at once and closes its connection after the reply. USB only: over WiFi the reply is `usb_only`.
+- **`keep_wifi: true`:** the stored network (its name and password) and the token are kept; every other setting goes back to its default, `wifi_power` and `network_login` included (`auto` is the radio's strongest setting, so the board stays on its network). It works over USB and over WiFi. The WiFi client keeps its login and its connection: the token did not change, and `network_login` is now off.
+
+A `keep_wifi` that is not `true` or `false` (`null` included) is `bad_request` on either transport, before the transport is judged. The reply holds `settings` after the reset (over WiFi without `token`, as in `settings_get`). The light fades to the default configuration. A firmware from before the WiFi and updates milestone puts the light settings back and has no network or token to forget; a firmware from before `features` answers a request with `keep_wifi` `bad_request` (an unknown field). If the settings cannot be saved the reply is `storage_error` and nothing changes. The favorites are a separate record, written after the settings: if only that write fails, the reply is `storage_error` with the settings already reset (the favorites are as they were).
+
+```text
+> {"seq":30,"cmd":"settings_reset","keep_wifi":true}
+< {"seq":30,"ok":true,"settings":{"brightness":60,"effect":"static","color":"white",...,"network_login":false}}
+```
 
 ### `wifi_forget`
 
@@ -245,7 +256,7 @@ An `id` that is not a whole number from 1 to 255 is `bad_request` (`null` is acc
 | `unknown_command`    | `cmd` names a command this firmware does not know.                                            |
 | `storage_error`      | The settings memory failed.                                                                   |
 | `unauthorized`       | Over WiFi with network login on: the client has not authenticated, or `auth` failed.          |
-| `usb_only`           | The command works over USB only.                                                              |
+| `usb_only`           | The command, or the form of it asked for, works over USB only.                                |
 | `busy`               | The board cannot take the request now; nothing changed, and the client may repeat it.         |
 | `updates_off`        | Updates are off for what the command asks.                                                    |
 | `no_network`         | The board is not connected to WiFi.                                                           |
@@ -294,7 +305,7 @@ With `network_login` on, a WiFi client authenticates once per connection:
 
 1. The client sends `auth_challenge`. The board answers with `nonce`: 16 random bytes from the hardware generator, as 32 lowercase hexadecimal digits. A new `auth_challenge` replaces the previous nonce.
 2. The client sends `auth` with `hmac`: HMAC-SHA256 with the token's 16 ASCII bytes as the key and the nonce's 32 ASCII characters as the message, as 64 lowercase hexadecimal digits.
-3. A client that has not authenticated 10 seconds after its connection opened is closed (status 1008), so a silent client cannot hold the single connection. When it matches, the connection is authenticated until it closes, or until a new token, a reset or turning `network_login` on ends the login: from that moment, while `network_login` is on, every request the client sends, a request resent with the `seq` of an earlier one included, is `unauthorized` until it logs in again, and the board closes the connection meanwhile. A reset turns the login off, so after it the client is only closed. Otherwise the reply is `unauthorized`. A nonce serves one `auth` only. After 3 failed `auth` on one connection, the board closes it.
+3. A client that has not authenticated 10 seconds after its connection opened is closed (status 1008), so a silent client cannot hold the single connection. When it matches, the connection is authenticated until it closes, or until a new token (`token_regenerate`, or a `settings_reset` without `keep_wifi`) or turning `network_login` on ends the login: from that moment, while `network_login` is on, every request the client sends, a request resent with the `seq` of an earlier one included, is `unauthorized` until it logs in again, and the board closes the connection meanwhile. A reset turns the login off, so after a reset without `keep_wifi` the client is only closed; a reset with `keep_wifi` keeps the token, and the client stays logged in and connected. Otherwise the reply is `unauthorized`. A nonce serves one `auth` only. After 3 failed `auth` on one connection, the board closes it.
 
 Before authenticating, a WiFi client can send `info`, `auth_challenge` and `auth`; every other command is `unauthorized`. The token never crosses the network, but `ws://` is not encrypted.
 

@@ -97,7 +97,10 @@
           "line": 1024,
           "favorites": 6,
           "favorite_name": 20
-        }
+        },
+        "features": [
+          "reset_keep_wifi"
+        ]
       }
     },
     {
@@ -196,7 +199,10 @@
           "line": 1024,
           "favorites": 6,
           "favorite_name": 20
-        }
+        },
+        "features": [
+          "reset_keep_wifi"
+        ]
       }
     },
     {
@@ -295,7 +301,10 @@
           "line": 1024,
           "favorites": 6,
           "favorite_name": 20
-        }
+        },
+        "features": [
+          "reset_keep_wifi"
+        ]
       },
       "transport": "wifi"
     }

@@ -94,7 +94,10 @@
           "line": 1024,
           "favorites": 6,
           "favorite_name": 20
-        }
+        },
+        "features": [
+          "reset_keep_wifi"
+        ]
       },
       "note": "CR LF: the one carriage return is ignored"
     },
@@ -231,7 +234,10 @@
           "line": 1024,
           "favorites": 6,
           "favorite_name": 20
-        }
+        },
+        "features": [
+          "reset_keep_wifi"
+        ]
       },
       "note": "a tab between tokens is whitespace"
     },
@@ -328,7 +334,10 @@
           "line": 1024,
           "favorites": 6,
           "favorite_name": 20
-        }
+        },
+        "features": [
+          "reset_keep_wifi"
+        ]
       },
       "note": "so is a space"
     },
@@ -443,7 +452,10 @@
           "line": 1024,
           "favorites": 6,
           "favorite_name": 20
-        }
+        },
+        "features": [
+          "reset_keep_wifi"
+        ]
       },
       "transport": "wifi",
       "note": "the same message without it is fine"

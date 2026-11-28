@@ -1,30 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { keepsWifi, resetMode } from "../../device/reset";
 import type { FirmwareManifest } from "../../release/manifest";
 import { useBoard } from "../board-context";
+import { Banner } from "../components/banner";
 import { Button } from "../components/button";
 import { Card, CardTitle } from "../components/card";
 import { ConfirmDialog } from "../components/confirm-dialog";
 import type { Route } from "../route";
 import { FirmwareInstall } from "../views/firmware-install";
 
-/** Reset to defaults: over USB a button that asks first; over WiFi a sentence. Left out while not connected. */
+/** Reset to defaults: what it offers depends on the board and the connection (see `resetMode`). Left out while not connected. */
 function ResetPart() {
   const { t } = useTranslation("device");
   const { board, session } = useBoard();
   const [open, setOpen] = useState(false);
-  if (board.phase !== "connected") return null;
+  const [forget, setForget] = useState(false);
+  const checkId = useId();
+  if (board.phase !== "connected" || !board.info || !board.kind) return null;
+  const mode = resetMode(board.info, board.kind);
+  const keep = keepsWifi(mode, forget);
+  const ask = (): void => {
+    setForget(false);
+    setOpen(true);
+  };
   return (
     <section aria-labelledby="reset-title">
       <h3 id="reset-title" className="mb-2 text-base font-semibold">
         {t("maintenance.reset.title")}
       </h3>
-      {board.kind === "usb" ? (
+      {mode === "needs-usb" ? (
+        <p className="text-base text-muted-foreground">{t("maintenance.reset.needsUsb")}</p>
+      ) : (
         <>
           <p className="mb-3 text-base text-muted-foreground">{t("maintenance.reset.text")}</p>
-          <Button variant="outline" onClick={() => setOpen(true)}>
+          <Button variant="outline" onClick={ask}>
             {t("maintenance.reset.button")}
           </Button>
           <ConfirmDialog
@@ -33,13 +45,40 @@ function ResetPart() {
             title={t("maintenance.reset.dialogTitle")}
             confirm={t("maintenance.reset.confirm")}
             tone="danger"
-            onConfirm={() => void session.resetSettings()}
+            onConfirm={() => void session.resetSettings(keep)}
+            extra={
+              mode === "choose" && (
+                <label htmlFor={checkId} className="mb-4 flex min-h-11 cursor-pointer items-center gap-3 text-base">
+                  <input
+                    id={checkId}
+                    type="checkbox"
+                    checked={forget}
+                    onChange={(event) => setForget(event.target.checked)}
+                    className="size-6 accent-primary"
+                  />
+                  {t("maintenance.reset.forgetWifi")}
+                </label>
+              )
+            }
           >
-            {t("maintenance.reset.dialogText")}
+            {mode === "forget" ? (
+              <p>{t("maintenance.reset.dialogText")}</p>
+            ) : (
+              <>
+                <p>{t("maintenance.reset.everySetting")}</p>
+                {keep ? (
+                  <>
+                    <p>{t("maintenance.reset.wifiKept")}</p>
+                    {board.settings?.network_login === true && <p>{t("maintenance.reset.loginOff")}</p>}
+                  </>
+                ) : (
+                  <Banner tone="warning">{t("maintenance.reset.forgetWarning")}</Banner>
+                )}
+                {mode === "keep" && <p>{t("maintenance.reset.forgetNeedsUsb")}</p>}
+              </>
+            )}
           </ConfirmDialog>
         </>
-      ) : (
-        <p className="text-base text-muted-foreground">{t("maintenance.reset.needsUsb")}</p>
       )}
     </section>
   );

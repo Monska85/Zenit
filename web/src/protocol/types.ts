@@ -20,7 +20,12 @@ export interface BoardInfo {
   memory: { free: number; largest: number };
   nvs: { used: number; free: number };
   limits: BoardLimits;
+  /** Additions to protocol 1 the board lists, open words; missing on a board from before them. */
+  features?: string[];
 }
+
+/** Whether `settings_reset` takes `keep_wifi` on this board: a reset that keeps the WiFi network and the token. */
+export const resetKeepsWifi = (info: BoardInfo): boolean => info.features?.includes("reset_keep_wifi") ?? false;
 
 /** What the board accepts; `favorites` and `favorite_name` come together and are missing on a board from before them. */
 export interface BoardLimits {

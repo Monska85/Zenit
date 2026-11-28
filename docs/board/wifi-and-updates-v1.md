@@ -100,7 +100,7 @@ The board settings are a record of 255 bytes, stored in NVS (namespace `zenit`) 
 
 These codes never change meaning. A record of another size or version is replaced by the defaults and a new token. A token that is not 16 characters of `a-z0-9` is made again and every other field loads, the stored WiFi network included: a damaged token must not make the board forget its network. A field out of its range keeps its default and the others load. A new token is made at the first start and written then. `cases` in `conformance/board/record.json` give records and their settings both ways.
 
-`settings_set` with both light and board fields is one write of the blob, so the reply `storage_error` leaves both as they were. No journal is needed: each key of NVS is written atomically, and one key holds both records. Nothing is written when no setting differs. `settings_reset` writes both records with their defaults, a new token and no network; it is one write of the blob too, so when the settings memory fails the reply is `storage_error` and nothing changed.
+`settings_set` with both light and board fields is one write of the blob, so the reply `storage_error` leaves both as they were. No journal is needed: each key of NVS is written atomically, and one key holds both records. Nothing is written when no setting differs. `settings_reset` writes both records with their defaults, a new token and no network (with `keep_wifi`, the stored network and the token as they were); it is one write of the blob too, so when the settings memory fails the reply is `storage_error` and nothing changed.
 
 The update state is a third record, key `update`: the version of the pending installation and the skip list (see [Rollback](#rollback)). It is written by the loop task alone.
 
@@ -108,7 +108,7 @@ A record the settings memory fails to read (an error other than a missing key) i
 
 ### Token
 
-The token is 16 characters from `a-z` and `0-9`, drawn with the hardware random generator (36 symbols, bytes above 251 rejected so each symbol is equally likely), made at the first start before the radio is on, and made again by `token_regenerate` and `settings_reset`. Only `settings_get` over USB and `token_regenerate` over USB report it.
+The token is 16 characters from `a-z` and `0-9`, drawn with the hardware random generator (36 symbols, bytes above 251 rejected so each symbol is equally likely), made at the first start before the radio is on, and made again by `token_regenerate` and by `settings_reset` without `keep_wifi`. Only `settings_get` over USB and `token_regenerate` over USB report it.
 
 ## The served web app
 
@@ -264,7 +264,7 @@ In `automatic` mode the board installs only inside the window from `install_star
 
 ### Install
 
-The install runs only when the board is idle, not on trial, connected and synced, and the version is newer than the running one (no downgrade over the network, and `force` does not lift that). The network task downloads to the inactive slot, checks size and SHA-256 at the end, and reports. A change of the stored network during a download (`wifi_forget` or `settings_reset`) stops it at the next piece with `unreachable`, so the radio leaves the old network at once instead of when the download ends. The loop task then stores the pending installation in the update record, and only then does the board activate the slot and restart. If anything fails before the activation, the running firmware and slot are untouched and the state is `idle` with the result.
+The install runs only when the board is idle, not on trial, connected and synced, and the version is newer than the running one (no downgrade over the network, and `force` does not lift that). The network task downloads to the inactive slot, checks size and SHA-256 at the end, and reports. A change of the stored network during a download (`wifi_forget`, or `settings_reset` without `keep_wifi`) stops it at the next piece with `unreachable`, so the radio leaves the old network at once instead of when the download ends. The loop task then stores the pending installation in the update record, and only then does the board activate the slot and restart. If anything fails before the activation, the running firmware and slot are untouched and the state is `idle` with the result.
 
 - The light keeps running during the download, with no change: the loop task never waits for the network. During the flash writes the light stays as it is. After the restart the light fades in as at every start.
 - The outputs have their safe state at every restart: every channel low before the PWM attaches, as at any boot.
@@ -310,7 +310,7 @@ The update record keeps a flag, `booted`, that the pending image sets itself whe
 
 ## Protocol over WiFi
 
-All commands of the protocol work over WiFi except the ones reserved for USB: `settings_reset`, `wifi_forget`, `token_regenerate` and the `token` in `settings_get` answer or omit as the protocol says. The reply to a command that changes the network (`wifi_forget`, USB only) is sent before the radio goes off. Commands run on the loop task like any other; a request that arrives while the loop task is busy waits in the mailbox queue, and a full queue closes the connection with 1013.
+All commands of the protocol work over WiFi except the ones reserved for USB: `settings_reset` (unless it keeps the WiFi network with `keep_wifi`), `wifi_forget`, `token_regenerate` and the `token` in `settings_get` answer or omit as the protocol says. A reset that keeps the network leaves the radio on it: the network task sees the same name and password and does not reconnect, and `wifi_power` back at `auto` is the strongest setting. The reply to a command that changes the network (`wifi_forget`, USB only) is sent before the radio goes off. Commands run on the loop task like any other; a request that arrives while the loop task is busy waits in the mailbox queue, and a full queue closes the connection with 1013.
 
 ## Security
 

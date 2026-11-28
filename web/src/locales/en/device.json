@@ -316,7 +316,13 @@
       "dialogTitle": "Reset to defaults?",
       "confirm": "Reset",
       "dialogText": "Every setting goes back to its default. The light changes to the default look. Zenit also forgets its WiFi network and makes a new token.",
-      "needsUsb": "Resetting needs a USB cable. Connect with USB to do it."
+      "needsUsb": "Resetting needs a USB cable. Connect with USB to do it.",
+      "everySetting": "Every setting goes back to its default, and your favorites are replaced by the two ready-made ones. The light changes to the default look.",
+      "wifiKept": "Zenit stays on your WiFi network and keeps its token.",
+      "loginOff": "The token login turns off too, as on a new Zenit: anyone on your WiFi can control it until you turn the login on again.",
+      "forgetWifi": "Also forget the WiFi network",
+      "forgetWarning": "Zenit leaves your WiFi network: set it up again with the USB cable. The token changes too: the old one stops working, and every phone and computer that logs in to Zenit needs the new one.",
+      "forgetNeedsUsb": "To also make Zenit forget its WiFi network, connect with the USB cable."
     },
     "servedNote": "Installing firmware over a USB cable needs a page from the internet (the browser allows it only there). Open the project's page on a computer with Chrome or Edge, and connect Zenit with the USB cable. Updates over WiFi work from here."
   },
