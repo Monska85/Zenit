@@ -101,6 +101,6 @@ The token is shown only when Zenit is connected to a computer by the setup socke
 
 **A new WiFi network**, a new router or a new password: Zenit cannot be moved to another network over WiFi. Do the first setup again with the computer and the cable.
 
-**Back to how Zenit came.** With Zenit connected to a computer as in the first setup, the **Maintenance** card of the Device page has **Reset to defaults**. Every setting goes back to its default, Zenit forgets its WiFi network and makes a new token. Then set up the WiFi again.
+**Back to how Zenit came.** The **Maintenance** card of the Device page has **Reset to defaults**. Every setting goes back to its default and your favorites are replaced by the two ready-made ones; Zenit stays on your WiFi network and keeps its token, so this works from a phone too. To also make Zenit forget its WiFi network and make a new token, connect it to a computer as in the first setup and tick **Also forget the WiFi network** in the question that opens. Then set up the WiFi again.
 
 **Still stuck?** Ask on the project's page: <https://github.com/Monska85/Zenit/issues>.

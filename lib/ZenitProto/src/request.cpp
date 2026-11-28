@@ -43,6 +43,22 @@ Failure allow_only(JsonObjectConst request, const char *const *names, size_t cou
   return {};
 }
 
+Failure read_optional_bool(JsonObjectConst request, const char *name, bool &value)
+{
+  JsonVariantConst field = request[name];
+  value = false;
+  if (field.isUnbound())
+    return {};
+  if (!field.is<bool>())
+  {
+    char message[64];
+    std::snprintf(message, sizeof(message), "\"%s\" must be true or false", name);
+    return fail("bad_request", message);
+  }
+  value = field.as<bool>();
+  return {};
+}
+
 bool read_seq(JsonObjectConst request, uint32_t &seq)
 {
   JsonVariantConst value = request["seq"];

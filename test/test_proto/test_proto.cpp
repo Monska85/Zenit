@@ -790,6 +790,118 @@ void test_core_settings_reset_is_usb_only()
   TEST_ASSERT_EQUAL_UINT8(60, settings::current().brightness);
 }
 
+namespace
+{
+// A board with a network, a token, the login off, and every other setting changed from its default.
+void customize_board()
+{
+  zenit::net::BoardSettings board = settings::board();
+  std::strcpy(board.wifi_ssid, "HomeNet");
+  std::strcpy(board.wifi_password, "correct-horse");
+  board.wifi_power = zenit::net::WifiPower::Dbm11;
+  board.update_mode = zenit::net::UpdateMode::Off;
+  board.update_firmware = false;
+  board.check_hours = 24;
+  std::strcpy(board.timezone, "CET-1CEST,M3.5.0,M10.5.0/3");
+  TEST_ASSERT_TRUE(settings::commit_board(board) == settings::Commit::Ok);
+  zenit::Favorites favorites = settings::favorites();
+  favorites.start = 1;
+  TEST_ASSERT_TRUE(settings::commit_favorites(favorites) == settings::Commit::Ok);
+  send(framed("{\"seq\":100,\"cmd\":\"settings_set\",\"brightness\":40}"));
+  written.clear();
+}
+} // namespace
+
+void test_core_settings_reset_keeping_wifi_works_over_wifi_and_keeps_the_network_and_the_token()
+{
+  start();
+  customize_board();
+  const std::string token = settings::board().token;
+  protocol::wifi_opened(0);
+  send(framed("{\"seq\":1,\"cmd\":\"settings_reset\",\"keep_wifi\":true}"), protocol::Transport::Wifi);
+  JsonDocument doc = reply(0);
+  TEST_ASSERT_TRUE(doc["ok"].as<bool>());
+  TEST_ASSERT_EQUAL_UINT8(60, doc["settings"]["brightness"].as<uint8_t>());
+  TEST_ASSERT_EQUAL_STRING("auto", doc["settings"]["wifi_power"].as<const char *>());
+  TEST_ASSERT_TRUE(doc["settings"]["token"].isUnbound());
+  const zenit::net::BoardSettings &board = settings::board();
+  TEST_ASSERT_EQUAL_STRING("HomeNet", board.wifi_ssid);
+  TEST_ASSERT_EQUAL_STRING("correct-horse", board.wifi_password);
+  TEST_ASSERT_EQUAL_STRING(token.c_str(), board.token);
+  zenit::net::BoardSettings expected = zenit::net::BoardSettings();
+  std::strcpy(expected.wifi_ssid, "HomeNet");
+  std::strcpy(expected.wifi_password, "correct-horse");
+  std::strcpy(expected.token, token.c_str());
+  TEST_ASSERT_TRUE(board == expected);
+  TEST_ASSERT_TRUE(settings::current() == zenit::LightSettings());
+  TEST_ASSERT_TRUE(settings::favorites() == zenit::ready_made_favorites());
+  // The client that asked keeps its connection, and a resent copy gets the same reply
+  TEST_ASSERT_FALSE(protocol::take_wifi_close_request());
+  send(framed("{\"seq\":1,\"cmd\":\"settings_reset\",\"keep_wifi\":true}"), protocol::Transport::Wifi);
+  TEST_ASSERT_EQUAL_STRING(written[0].c_str(), written[1].c_str());
+  protocol::wifi_closed();
+}
+
+void test_core_settings_reset_keeping_wifi_over_usb_shows_the_token_and_leaves_the_wifi_client()
+{
+  start();
+  customize_board();
+  const std::string token = settings::board().token;
+  send(framed("{\"seq\":1,\"cmd\":\"settings_reset\",\"keep_wifi\":true}"));
+  JsonDocument doc = reply(0);
+  TEST_ASSERT_TRUE(doc["ok"].as<bool>());
+  TEST_ASSERT_EQUAL_STRING(token.c_str(), doc["settings"]["token"].as<const char *>());
+  TEST_ASSERT_EQUAL_STRING("HomeNet", settings::board().wifi_ssid);
+  TEST_ASSERT_FALSE(protocol::take_wifi_close_request());
+}
+
+void test_core_settings_reset_without_keeping_wifi_forgets_the_network_and_makes_a_new_token()
+{
+  for (const char *json :
+       {"{\"seq\":1,\"cmd\":\"settings_reset\"}", "{\"seq\":1,\"cmd\":\"settings_reset\",\"keep_wifi\":false}"})
+  {
+    start();
+    customize_board();
+    const std::string token = settings::board().token;
+    send(framed(json), protocol::Transport::Wifi);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("usb_only", reply(0)["error"].as<const char *>(), json);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("HomeNet", settings::board().wifi_ssid, json);
+    send(framed(json));
+    TEST_ASSERT_TRUE_MESSAGE(reply(1)["ok"].as<bool>(), json);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("", settings::board().wifi_ssid, json);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("", settings::board().wifi_password, json);
+    TEST_ASSERT_TRUE_MESSAGE(zenit::net::valid_token(settings::board().token), json);
+    TEST_ASSERT_TRUE_MESSAGE(token != settings::board().token, json);
+    TEST_ASSERT_TRUE_MESSAGE(protocol::take_wifi_close_request(), json);
+  }
+}
+
+void test_core_settings_reset_refuses_a_keep_wifi_that_is_not_a_boolean()
+{
+  for (const char *value : {"null", "1", "\"true\"", "[]"})
+  {
+    start();
+    customize_board();
+    const std::string json = std::string("{\"seq\":1,\"cmd\":\"settings_reset\",\"keep_wifi\":") + value + "}";
+    // A wrong field is reported as such on both transports, before the transport is judged
+    send(framed(json), protocol::Transport::Wifi);
+    send(framed(json));
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("bad_request", reply(0)["error"].as<const char *>(), value);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("bad_request", reply(1)["error"].as<const char *>(), value);
+    TEST_ASSERT_EQUAL_UINT8_MESSAGE(40, settings::current().brightness, value);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("HomeNet", settings::board().wifi_ssid, value);
+  }
+}
+
+void test_core_info_lists_the_reset_that_keeps_wifi()
+{
+  start();
+  send(framed("{\"seq\":1,\"cmd\":\"info\"}"));
+  JsonDocument doc = reply(0);
+  TEST_ASSERT_EQUAL(1, doc["features"].size());
+  TEST_ASSERT_EQUAL_STRING("reset_keep_wifi", doc["features"][0].as<const char *>());
+}
+
 void test_core_light_reply_reflects_the_request()
 {
   start();
@@ -1003,6 +1115,11 @@ int main()
   RUN_TEST(test_core_strict_json_failures_are_bad_frame);
   RUN_TEST(test_core_failed_save_changes_nothing_and_answers_storage_error);
   RUN_TEST(test_core_settings_reset_is_usb_only);
+  RUN_TEST(test_core_settings_reset_keeping_wifi_works_over_wifi_and_keeps_the_network_and_the_token);
+  RUN_TEST(test_core_settings_reset_keeping_wifi_over_usb_shows_the_token_and_leaves_the_wifi_client);
+  RUN_TEST(test_core_settings_reset_without_keeping_wifi_forgets_the_network_and_makes_a_new_token);
+  RUN_TEST(test_core_settings_reset_refuses_a_keep_wifi_that_is_not_a_boolean);
+  RUN_TEST(test_core_info_lists_the_reset_that_keeps_wifi);
   RUN_TEST(test_core_light_reply_reflects_the_request);
   RUN_TEST(test_core_status_lightness_has_one_decimal);
   RUN_TEST(test_core_longest_reply_fits);

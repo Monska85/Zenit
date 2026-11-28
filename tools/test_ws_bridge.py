@@ -158,6 +158,7 @@ class BridgeTest(unittest.TestCase):
     def test_the_connection_is_the_wifi_transport(self):
         socket = self.open()
         self.assertEqual(self.ask(socket, {"seq": 1, "cmd": "settings_reset"})["error"], "usb_only")
+        self.assertTrue(self.ask(socket, {"seq": 2, "cmd": "settings_reset", "keep_wifi": True})["ok"])
 
     def test_a_line_that_is_not_a_protocol_line_gets_no_reply(self):
         socket = self.open()
@@ -452,6 +453,12 @@ class SimulatorWifiTest(unittest.TestCase):
         for command in ("settings_reset", "wifi_forget", "token_regenerate"):
             self.assertEqual(self.ask(command)[0]["error"], "usb_only", command)
         self.assertNotIn("token", self.ask("settings_get")[0]["settings"])
+
+    def test_a_reset_that_keeps_the_wifi_works_over_wifi_and_keeps_the_connection(self):
+        self.ask("settings_set", brightness=40)
+        reply, closed = self.ask("settings_reset", keep_wifi=True)
+        self.assertEqual((reply["ok"], reply["settings"]["brightness"], closed), (True, 60, False))
+        self.assertNotIn("token", reply["settings"])
 
 
 class CloseRequestTest(unittest.TestCase):

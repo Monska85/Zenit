@@ -77,7 +77,7 @@ just sim-live --set effect=breathing
 
 ### Command protocol
 
-The simulator speaks the [command protocol](docs/protocol/protocol-v1.md) as the board does. `--protocol` reads request lines on standard input and writes reply lines on standard output until the input closes. The clock is virtual and moves only on the line `!advance MS`; with `--live` it follows the real clock. `--transport wifi` makes the input the board's WiFi transport, where `settings_reset` is `usb_only`.
+The simulator speaks the [command protocol](docs/protocol/protocol-v1.md) as the board does. `--protocol` reads request lines on standard input and writes reply lines on standard output until the input closes. The clock is virtual and moves only on the line `!advance MS`; with `--live` it follows the real clock. `--transport wifi` makes the input the board's WiFi transport, where `settings_reset` is `usb_only` unless it keeps the WiFi network (`keep_wifi`).
 
 ```sh
 printf '@ZN 3c250228 {"seq":1,"cmd":"info"}\n!advance 500\n' | .pio/build/native/program --protocol

@@ -132,13 +132,6 @@ bool update_record_readable() { return update_readable; }
 bool read_ok() { return settings_read && update_read && favorites_read; }
 const zenit::Favorites &favorites() { return favorite_values; }
 
-zenit::net::BoardSettings fresh_board_settings()
-{
-  zenit::net::BoardSettings fresh;
-  make_token(fresh);
-  return fresh;
-}
-
 void keep_old_layout(bool keep) { keep_layout = keep; }
 
 Commit commit(const zenit::LightSettings &next) { return commit_both(next, board_values); }

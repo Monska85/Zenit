@@ -11,6 +11,7 @@ import { isToken, login } from "../protocol/auth";
 import { BoardError, Client, ClientError } from "../protocol/client";
 import type { ImprovLink, LineTransport } from "../protocol/transport";
 import {
+  resetKeepsWifi,
   toFavorites,
   toLight,
   toSettings,
@@ -490,13 +491,18 @@ export class BoardSession {
     }
   }
 
-  /** `settings_reset`, USB only: every setting back to its default. */
-  async resetSettings(): Promise<void> {
+  /**
+   * `settings_reset`: every setting back to its default. With `keepWifi`, on a board that offers it, the WiFi network
+   * and the token are kept and it works over WiFi too; otherwise the board forgets its network and makes a new token,
+   * USB only (the request has no field, as for a board from before `keep_wifi`).
+   */
+  async resetSettings(keepWifi: boolean): Promise<void> {
     await this.run(async (client, info) => {
       const favorites = info.limits.favorites !== undefined;
+      const fields = keepWifi && resetKeepsWifi(info) ? { keep_wifi: true } : {};
       let settings: Settings;
       try {
-        settings = toSettings(await client.call("settings_reset"));
+        settings = toSettings(await client.call("settings_reset", fields));
       } catch (error) {
         // `storage_error` may come after the settings were reset, when only the favorites could not be written: show
         // what the board holds, and keep the error

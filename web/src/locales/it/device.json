@@ -319,7 +319,13 @@
       "dialogTitle": "Ripristinare le impostazioni iniziali?",
       "confirm": "Ripristina",
       "dialogText": "Tutte le impostazioni tornano a quelle iniziali. La luce torna all'aspetto iniziale. Zenit dimentica anche la rete WiFi e crea un nuovo token.",
-      "needsUsb": "Per ripristinare serve un cavo USB. Connettiti via USB."
+      "needsUsb": "Per ripristinare serve un cavo USB. Connettiti via USB.",
+      "everySetting": "Tutte le impostazioni tornano a quelle iniziali e i tuoi preferiti vengono sostituiti dai due già pronti. La luce torna all'aspetto iniziale.",
+      "wifiKept": "Zenit resta sulla tua rete WiFi e tiene lo stesso token.",
+      "loginOff": "Si disattiva anche l'accesso con token, come su uno Zenit nuovo: chiunque sia sul tuo WiFi può controllarlo finché non riattivi l'accesso.",
+      "forgetWifi": "Dimentica anche la rete WiFi",
+      "forgetWarning": "Zenit esce dalla tua rete WiFi: dovrai configurarla di nuovo con il cavo USB. Cambia anche il token: quello vecchio smette di funzionare e ogni telefono o computer che accede a Zenit avrà bisogno di quello nuovo.",
+      "forgetNeedsUsb": "Per far dimenticare a Zenit anche la rete WiFi, collegalo con il cavo USB."
     },
     "servedNote": "Per installare il firmware via USB serve una pagina su internet: il browser lo permette solo lì. Apri la pagina del progetto su un computer con Chrome o Edge e collega Zenit con il cavo USB. Da qui puoi aggiornarlo via WiFi."
   },

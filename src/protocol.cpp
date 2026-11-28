@@ -163,6 +163,8 @@ Failure cmd_info(const Context &, JsonDocument &reply)
   reply["limits"]["line"] = zenit::proto::MAX_LINE;
   reply["limits"]["favorites"] = zenit::MAX_FAVORITES;
   reply["limits"]["favorite_name"] = zenit::MAX_FAVORITE_NAME;
+  // Additions a client offers only when the board lists them
+  reply["features"].add("reset_keep_wifi");
   return {};
 }
 
@@ -332,16 +334,23 @@ Failure usb_only(const Context &context)
 
 Failure cmd_settings_reset(const Context &context, JsonDocument &reply)
 {
-  if (Failure failure = usb_only(context))
+  bool keep_wifi = false;
+  if (Failure failure = zenit::proto::read_optional_bool(context.request, "keep_wifi", keep_wifi))
     return failure;
-  if (app::change_settings(zenit::LightSettings(), settings::fresh_board_settings(), context.now) !=
-      settings::Commit::Ok)
+  // Forgetting the network and making a new token stay USB only; a reset that keeps both works over WiFi too
+  if (!keep_wifi)
+    if (Failure failure = usb_only(context))
+      return failure;
+  if (app::change_settings(zenit::LightSettings(), zenit::net::reset_board_settings(settings::board(), keep_wifi),
+                           context.now) != settings::Commit::Ok)
     return zenit::proto::fail("storage_error", "the settings could not be saved; nothing changed");
-  revoke_wifi_login();
+  // A new token ends the WiFi client's login; a kept token leaves the client connected (the login switch is off now)
+  if (!keep_wifi)
+    revoke_wifi_login();
   // The favorites have their own record, written after the settings (which hold the network and the token)
   if (settings::commit_favorites(zenit::ready_made_favorites()) != settings::Commit::Ok)
     return zenit::proto::fail("storage_error", "the settings were reset, but the favorites could not be");
-  zenit::proto::write_settings(reply["settings"].to<JsonObject>(), settings::current(), settings::board(), true);
+  write_settings_reply(context, reply);
   return {};
 }
 
@@ -474,7 +483,7 @@ const Command COMMANDS[] = {
     {"settings_get", cmd_settings_get, Login::Required, Fields::Listed, {}},
     {"settings_set", cmd_settings_set, Login::Required, Fields::Own, {}},
     {"light", cmd_light, Login::Required, Fields::Listed, {"on"}},
-    {"settings_reset", cmd_settings_reset, Login::Required, Fields::Listed, {}},
+    {"settings_reset", cmd_settings_reset, Login::Required, Fields::Listed, {"keep_wifi"}},
     {"wifi_forget", cmd_wifi_forget, Login::Required, Fields::Listed, {}},
     {"token_regenerate", cmd_token_regenerate, Login::Required, Fields::Listed, {}},
     {"auth_challenge", cmd_auth_challenge, Login::NotNeeded, Fields::Listed, {}},

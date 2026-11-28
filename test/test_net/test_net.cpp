@@ -125,6 +125,25 @@ void test_board_settings_survive_a_restart()
   TEST_ASSERT_TRUE(settings::board() == next);
 }
 
+void test_a_reset_keeps_only_the_network_and_the_token_when_asked()
+{
+  net::BoardSettings current;
+  current.wifi_power = net::WifiPower::Dbm8_5;
+  current.update_mode = net::UpdateMode::Off;
+  current.network_login = true;
+  std::strcpy(current.ntp_server, "time.example.org");
+  std::strcpy(current.token, "abcdefgh12345678");
+  std::strcpy(current.wifi_ssid, "HomeNet");
+  std::strcpy(current.wifi_password, "correct-horse");
+  net::BoardSettings kept;
+  std::strcpy(kept.token, "abcdefgh12345678");
+  std::strcpy(kept.wifi_ssid, "HomeNet");
+  std::strcpy(kept.wifi_password, "correct-horse");
+  TEST_ASSERT_TRUE(net::reset_board_settings(current, true) == kept);
+  // Without keeping, nothing of the current settings is left: the token is empty, so the commit makes a new one
+  TEST_ASSERT_TRUE(net::reset_board_settings(current, false) == net::BoardSettings());
+}
+
 void test_a_damaged_board_record_gives_defaults_and_a_new_token()
 {
   settings::sim_write_raw("settings", std::vector<uint8_t>(100, 0xFF));
@@ -1666,6 +1685,7 @@ int main()
 {
   UNITY_BEGIN();
   RUN_TEST(test_the_token_is_made_once_and_kept_across_starts);
+  RUN_TEST(test_a_reset_keeps_only_the_network_and_the_token_when_asked);
   RUN_TEST(test_board_settings_survive_a_restart);
   RUN_TEST(test_a_damaged_board_record_gives_defaults_and_a_new_token);
   RUN_TEST(test_a_commit_of_both_records_is_all_or_nothing);

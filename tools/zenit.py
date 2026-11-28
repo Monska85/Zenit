@@ -493,6 +493,7 @@ REPLIES = {
         "memory": {"free": is_int, "largest": is_int},
         "nvs": {"used": is_int, "free": is_int},
         "limits": LIMITS,
+        "features": Maybe([is_text]),
     },
     "status": {"light": LIGHT, "wifi": Maybe(WIFI), "time": Maybe(TIME), "update": Maybe(UPDATE)},
     "light": {"light": LIGHT},
@@ -635,7 +636,12 @@ def build_parser():
     commands.add_parser("info", help="what the board is and supports")
     commands.add_parser("status", help="the state of the light")
     commands.add_parser("settings-get", help="every setting")
-    commands.add_parser("settings-reset", help="every setting back to its default (USB only)")
+    reset = commands.add_parser("settings-reset", help="every setting back to its default; forgets WiFi (USB only)")
+    reset.add_argument(
+        "--keep-wifi",
+        action="store_true",
+        help="keep the WiFi network and the token (works over WiFi too; info lists reset_keep_wifi)",
+    )
     settings = commands.add_parser("settings-set", help="change settings, e.g. brightness=40 colors=red,blue")
     settings.add_argument("settings", nargs="+", metavar="KEY=VALUE")
     commands.add_parser("wifi-forget", help="forget the stored WiFi network (USB only)")
@@ -668,6 +674,8 @@ def request_of(args):
     """(command, fields) of the parsed command line."""
     if args.command == "settings-set":
         return "settings_set", parse_settings(args.settings)
+    if args.command == "settings-reset":
+        return "settings_reset", {"keep_wifi": True} if args.keep_wifi else {}
     if args.command == "light":
         return "light", {"on": args.state == "on"}
     if args.command == "update-install":

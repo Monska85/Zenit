@@ -93,6 +93,11 @@ bool valid_wifi_password(const char *text);
 using RandomBytes = void (*)(uint8_t *out, size_t size);
 void make_token(char (&token)[TOKEN_SIZE + 1], RandomBytes random);
 
+// The board settings after `settings_reset`: every setting at its default. With `keep_wifi` the stored network (name
+// and password) and the token of `current` are kept; without it there is no network and the token is empty, so the
+// commit makes a new one.
+BoardSettings reset_board_settings(const BoardSettings &current, bool keep_wifi);
+
 constexpr uint8_t BOARD_RECORD_VERSION = 1;
 constexpr size_t BOARD_RECORD_SIZE = 255;
 

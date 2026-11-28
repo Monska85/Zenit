@@ -286,7 +286,7 @@ export const REPLIES: Record<string, Check> = {
       nvs: shape({ used: isInt, free: isInt }),
       limits: LIMITS,
     },
-    { effect_settings: settingsByEffect, breath_patterns: arrayOf(isText) },
+    { effect_settings: settingsByEffect, breath_patterns: arrayOf(isText), features: arrayOf(isText) },
   ),
   status: shape({ light: LIGHT }, { wifi: WIFI, time: TIME, update: UPDATE }),
   light: shape({ light: LIGHT }),

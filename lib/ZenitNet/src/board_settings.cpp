@@ -162,6 +162,18 @@ void make_token(char (&token)[TOKEN_SIZE + 1], RandomBytes random)
   token[TOKEN_SIZE] = '\0';
 }
 
+BoardSettings reset_board_settings(const BoardSettings &current, bool keep_wifi)
+{
+  BoardSettings reset;
+  if (keep_wifi)
+  {
+    std::memcpy(reset.wifi_ssid, current.wifi_ssid, sizeof(reset.wifi_ssid));
+    std::memcpy(reset.wifi_password, current.wifi_password, sizeof(reset.wifi_password));
+    std::memcpy(reset.token, current.token, sizeof(reset.token));
+  }
+  return reset;
+}
+
 void encode_board_record(const BoardSettings &s, uint8_t (&out)[BOARD_RECORD_SIZE])
 {
   std::memset(out, 0, BOARD_RECORD_SIZE);

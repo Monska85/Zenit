@@ -63,8 +63,6 @@ void keep_old_layout(bool keep);
 Commit commit_board(const zenit::net::BoardSettings &next);
 // Stores the update record.
 Commit commit_update(const zenit::update::UpdateRecord &next);
-// New board settings with defaults, a new token and no network.
-zenit::net::BoardSettings fresh_board_settings();
 
 #ifdef ZENIT_SIM
 // Simulator: starts the next begin() from these stored values instead of the defaults.

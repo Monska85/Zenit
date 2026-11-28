@@ -466,6 +466,7 @@ class ArgumentsTest(unittest.TestCase):
         self.assertEqual(self.request("info"), ("info", {}))
         self.assertEqual(self.request("settings-get"), ("settings_get", {}))
         self.assertEqual(self.request("settings-reset"), ("settings_reset", {}))
+        self.assertEqual(self.request("settings-reset", "--keep-wifi"), ("settings_reset", {"keep_wifi": True}))
         self.assertEqual(self.request("settings-set", "brightness=40"), ("settings_set", {"brightness": 40}))
         self.assertEqual(self.request("light", "on"), ("light", {"on": True}))
         self.assertEqual(self.request("light", "off"), ("light", {"on": False}))
@@ -1050,6 +1051,9 @@ class SimulatorTest(unittest.TestCase):
         self.assertEqual(reply["settings"]["brightness"], 40)
         self.assertEqual(self.client.request("settings_get")["settings"]["colors"], ["blue", "white"])
         self.assertEqual(self.client.request("settings_reset")["settings"]["brightness"], 60)
+        self.client.request("settings_set", brightness=40)
+        self.assertEqual(self.client.request("settings_reset", keep_wifi=True)["settings"]["brightness"], 60)
+        self.assertEqual(self.client.info["features"], ["reset_keep_wifi"])
 
     def test_favorites_round_trip(self):
         self.assertEqual([f["name"] for f in self.client.request("favorites")["favorites"]], ["Starry night", "Christmas"])
