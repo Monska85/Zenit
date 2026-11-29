@@ -27,8 +27,8 @@
     "@radix-ui/react-slot": "1.5.0",
     "clsx": "2.1.1",
     "esp-web-tools": "10.5.2",
-    "i18next": "27.2.5",
-    "lucide-react": "1.77.0",
+    "i18next": "27.2.7",
+    "lucide-react": "1.79.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-i18next": "18.0.3"
@@ -48,7 +48,7 @@
     "rollup-plugin-license": "3.7.2",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.73.0",
+    "typescript-eslint": "8.74.0",
     "vite": "8.3.8",
     "vitest": "5.1.1"
   }
