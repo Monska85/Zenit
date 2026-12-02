@@ -9,9 +9,13 @@ of the files (path, media type, offset, length) and their bytes. The output is t
 the folder holds no index.html, which means the web app was not built, and when the app does not speak the protocol of
 the firmware in the same checkout.
 
-The firmware installer is left out: a page the board serves is plain http, where a browser gives no USB port, so that
-page never loads it. Vite's build manifest (.vite/manifest.json) names the files only the installer uses; the build
-fails when the manifest or the installer's entry is missing, so the installer is never embedded by mistake.
+Only an allow list is packed, never every file of the folder: index.html, the files the app's entry reaches through
+Vite's build manifest (.vite/manifest.json), the files index.html names, the files a packed stylesheet names in a url(),
+the files of web/public and the notices the build writes at the root. The firmware installer is left out: a page the
+board serves is plain http, where a browser gives no USB port, so that page never loads it. Anything else in the folder,
+the star dome generator's page and files (docs/web/dome-generator-v1.md#who-and-where) included, is left out whatever
+its name. The build fails when the manifest, the app's entry or the installer's entry is missing, when a file of the
+allow list is missing, and when a packed path is the generator's (under dome/, or a dome-locale- chunk).
 
 Standard library only.
 """
@@ -38,12 +42,17 @@ TYPES = {
     ".woff2": "font/woff2",
     ".webmanifest": "application/manifest+json",
 }
-# What a web app of ours does not need on a board: maps and anything else not served.
-SKIPPED_SUFFIXES = (".map",)
-# Vite's build manifest, which is not served either.
+# Vite's build manifest, which is not served.
 MANIFEST = ".vite/manifest.json"
-# The module that loads the firmware installer (ESP Web Tools), as the build manifest names it.
+# The app's entry and the module that loads the firmware installer (ESP Web Tools), as the build manifest names them.
+APP_ENTRY = "index.html"
 INSTALLER_ENTRY = "src/ui/views/installer.tsx"
+# The files the build writes at the root for the app (web/vite.config.ts).
+ROOT_FILES = ("THIRD_PARTY_NOTICES.txt", "LICENSE.txt", "LICENSE-EXCEPTION.txt")
+# The web app's static files, copied by Vite to the root of the build as they are.
+PUBLIC = Path(__file__).resolve().parent.parent / "web" / "public"
+# Paths of the star dome generator, which never go into the image even when a mistake puts them in the allow list.
+GENERATOR = re.compile(r"(^|/)dome/|(^|/)dome-locale-")
 MAX_PATH = 127
 
 
@@ -69,35 +78,80 @@ def reachable(chunks, start, skip=()):
     return files
 
 
-def installer_only(root):
-    """The files that only the firmware installer uses, which the board does not serve."""
+def app_files(root):
+    """The files the app's entry reaches, less the ones only the firmware installer uses."""
     path = root / MANIFEST
     if not path.is_file():
         raise AssetsError(f"{path} is missing: the web app must be built with its manifest (build.manifest)")
     chunks = json.loads(path.read_text(encoding="utf-8"))
-    if INSTALLER_ENTRY not in chunks:
-        raise AssetsError(f"{MANIFEST}: no '{INSTALLER_ENTRY}', so the installer cannot be left out")
-    app = set()
-    for key, chunk in chunks.items():
-        if chunk.get("isEntry"):
-            app |= reachable(chunks, key, skip=(INSTALLER_ENTRY,))
-    return reachable(chunks, INSTALLER_ENTRY) - app
+    for entry in (APP_ENTRY, INSTALLER_ENTRY):
+        if entry not in chunks:
+            raise AssetsError(f"{MANIFEST}: no '{entry}', so the app's files cannot be told from the others")
+    return reachable(chunks, APP_ENTRY, skip=(INSTALLER_ENTRY,))
 
 
-def collect(dist):
-    """(path, media type, gzipped bytes, immutable) of each file, sorted by path."""
+# A local file named by index.html (src or href) or by a stylesheet (url()); a scheme, a fragment or data: is not one.
+HTML_REF = re.compile(r"""\b(?:src|href)\s*=\s*["']([^"']+)["']""")
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
+CSS_REF = re.compile(r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"\s]*))\s*\)""")
+
+
+def local(ref, base):
+    """The path inside the build of the reference `ref` made from the folder `base`, or None for an outside one."""
+    ref = ref.split("#", 1)[0].split("?", 1)[0]
+    if not ref or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", ref) or ref.startswith("//"):
+        return None
+    parts = [] if ref.startswith("/") else [p for p in base.split("/") if p]
+    for part in ref.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not parts:
+                raise AssetsError(f"{ref}: leaves the build folder")
+            parts.pop()
+        else:
+            parts.append(part)
+    return "/".join(parts)
+
+
+def allow_list(root, public=PUBLIC):
+    """The paths, relative to the build folder, that go into the image."""
+    allowed = {"index.html", *ROOT_FILES, *app_files(root)}
+    html = HTML_COMMENT.sub("", (root / "index.html").read_text(encoding="utf-8"))
+    allowed |= {p for p in (local(m, "") for m in HTML_REF.findall(html)) if p}
+    if Path(public).is_dir():
+        allowed |= {p.relative_to(public).as_posix() for p in Path(public).rglob("*") if p.is_file()}
+    for name in sorted(allowed):
+        if not (root / name).is_file():
+            raise AssetsError(f"{name} is missing from {root}: the image's allow list names it")
+    for name in sorted(n for n in allowed if n.endswith(".css")):
+        folder = name.rsplit("/", 1)[0] if "/" in name else ""
+        for groups in CSS_REF.findall(CSS_COMMENT.sub("", (root / name).read_text(encoding="utf-8"))):
+            ref = local(next(g for g in groups if g) if any(groups) else "", folder)
+            if ref is None:
+                continue
+            if not (root / ref).is_file():
+                raise AssetsError(f"{name} names {ref}, which is not in {root}")
+            allowed.add(ref)
+    return allowed
+
+
+def collect(dist, public=PUBLIC):
+    """(path, media type, gzipped bytes, immutable) of each file of the allow list, sorted by path."""
     root = Path(dist)
     if not (root / "index.html").is_file():
         raise AssetsError(f"{root}/index.html is missing: build the web app first (just web-build)")
-    left_out = installer_only(root)
     files = []
-    for path in sorted(p for p in root.rglob("*") if p.is_file() and not p.is_symlink()):
-        relative = path.relative_to(root).as_posix()
-        if relative.endswith(SKIPPED_SUFFIXES) or relative == MANIFEST or relative in left_out:
-            continue
+    for relative in sorted(allow_list(root, public)):
+        path = root / relative
+        if GENERATOR.search(relative):
+            raise AssetsError(f"{relative}: a file of the star dome generator is never in the board's image")
         # The board's rules (lib/ZenitNet/src/web_image.cpp): it refuses an image with any other path
         if len(relative) > MAX_PATH or ".." in relative or any(ord(c) < 0x21 or ord(c) > 0x7E or c == "\\" for c in relative):
             raise AssetsError(f"{relative}: the path is not one the board can serve")
+        if path.is_symlink():
+            raise AssetsError(f"{relative}: a link, not a file")
         media = TYPES.get(path.suffix.lower())
         if media is None:
             raise AssetsError(f"{relative}: no media type for '{path.suffix}'")
@@ -248,6 +302,7 @@ def read_image(image):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Write the built web app as the image of the board's www partition.")
     parser.add_argument("--dist", required=True, type=Path)
+    parser.add_argument("--public", type=Path, default=PUBLIC, help="the app's static files (default: web/public)")
     parser.add_argument("--version", help="the web version, X.Y.Z (default: the version of web/package.json)")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--range", type=Path, default=RANGE_FILE, help="the app's protocol range file")
@@ -261,12 +316,14 @@ def main(argv=None):
         protocol = firmware_protocol(args.protocol_header)
         if not low <= protocol <= high:
             raise AssetsError(f"the app speaks protocols {low} to {high}, not the firmware's {protocol}")
-        image = build_image(collect(args.dist), version, low, high)
+        image = build_image(collect(args.dist, args.public), version, low, high)
     except AssetsError as error:
         print(f"web_image: {error}", file=sys.stderr)
         return 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(image)
+    # The size the pull request compares with main's image (docs/web/dome-generator-v1.md#size-budget).
+    print(f"{args.out}: {len(image)} bytes, {100 * len(image) / PARTITION_SIZE:.1f}% of the www partition")
     return 0
 
 

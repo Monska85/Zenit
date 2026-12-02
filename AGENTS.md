@@ -58,6 +58,7 @@ These apply to everything in `web/`. The reasons are in [ADR 0003](docs/adr/0003
 - **The UI shows only what the board reports** (effects, colors, color sets from `info`) and, for an effect, only the settings it reads.
 - **Text from the board is rendered as React text,** never as HTML, and the board's own error messages are never shown: each error code has a sentence.
 - **No outside request,** no analytics, fonts or scripts from other sites; the content security policy and an end-to-end test enforce it. A change that breaks this is called out for approval and updates the privacy page and `docs/web/web-app-v1.md`.
+- **The star dome generator** (`web/dome/`, [`docs/web/dome-generator-v1.md`](docs/web/dome-generator-v1.md), [ADR 0008](docs/adr/0008-dome-generator.md)) is a second page of the Pages site, never in the board's `www` image. It has the only exception to the rule above, scoped to that page and its own content security policy: OpenStreetMap map tiles, loaded only after the user presses "Show on a map". Its tests answer the tile requests themselves and never reach OpenStreetMap. Its hole rules and geometry are those of its specification, and its reference cases (`web/test/fixtures/dome/`) are results of the owner's scripts and Fusion, never of the generator.
 - **Wording is plain and warm,** with no protocol terms on the Light view. The UI's source language is English: every user-visible string is in the English catalogs of `web/src/locales/en/`, with typed keys, and translations follow those catalogs ([ADR 0007](docs/adr/0007-translations.md)). No HTML in a translation and no `Trans` component; a sentence is one string, never glued from pieces (a link or a styled name inside it is a placeholder the code fills); a sentence kept in state is kept as its key.
 - **A new dependency of the web app** follows the dependency rules below, gets its license notice (the build fails on a bundled package that has no license text or a license GPL-3.0-or-later cannot include) and keeps the initial JavaScript under its size budget.
 - **Reference screenshots are drawn inside the Playwright container** (`just web-screenshots-update`); look at the new images before committing them.
@@ -65,7 +66,7 @@ These apply to everything in `web/`. The reasons are in [ADR 0003](docs/adr/0003
 ## Specifications and conformance
 
 - Every change to a file format or to the command protocol updates its specification in `docs/` and adds conformance cases in `conformance/` in the same change.
-- Conformance expected results are worked out by hand from the specification. Never generate them by running the firmware, the simulator or any engine.
+- Conformance expected results are worked out by hand from the specification. Never generate them by running the firmware, the simulator or any engine. The one exception is the star dome generator's reference cases, which are results of an independent implementation (the owner's scripts and Fusion 360), never of the generator ([its specification](docs/web/dome-generator-v1.md#test-cases)).
 - Tests outside the shipped content use their own fixture files, never the repository's real content.
 
 ## Code Style
@@ -86,7 +87,7 @@ Run builds, tests and checks only through the `justfile` or `Makefile` recipes (
 - The certificate bundle in `certs/` is made by Espressif's generator through `tools/crt_bundle.py`, never edited by hand; regenerate it when the framework moves to another ESP-IDF release ([`certs/README.md`](certs/README.md)).
 - When the light engine changes, compare the simulator's traces (`just sim`, every effect) before and after; a change meant to alter the output says which outputs change and why.
 - When a change adds, moves or renames a top-level folder that CI reads, check the path filter of the `changes` job in `.github/workflows/ci.yml`.
-- `just web-check` is the gate of the web app, and the web part of a change that touches `web/`: types, lint, formatting, unit and conformance tests, the build, the size budget, the end-to-end tests against the simulator and the reference screenshots (Docker). `just check` stays the firmware gate; CI runs both.
+- `just web-check` is the gate of the web app, and the web part of a change that touches `web/`: types, lint, formatting, unit and conformance tests, the build, the size budget, the board's web image, the end-to-end tests against the simulator and the reference screenshots (Docker). `just check` stays the firmware gate; CI runs both.
 - Every C, C++, Python and TypeScript source file starts with `SPDX-License-Identifier: GPL-3.0-or-later` in a comment; build, configuration, markup, style and shell files carry none.
 
 ## Package Management
@@ -113,7 +114,7 @@ Before adding or upgrading any dependency:
 
 ## Privacy
 
-- The web app keeps user data local. A change that sends any private information (settings, WiFi details, the token, anything the user enters or the board stores) out of the browser or the board, or adds an outside service, request, analytics or third-party script, is called out to the user for approval and updates the privacy documentation in the same change.
+- The web app keeps user data local. The star dome generator keeps the place, date and text in the page; its map is the one outside request (see Web app). A change that sends any private information (settings, WiFi details, the token, anything the user enters or the board stores) out of the browser or the board, or adds an outside service, request, analytics or third-party script, is called out to the user for approval and updates the privacy documentation in the same change.
 - Never write details of a contributor's machine into repository files: no local paths, device names, operating system names, user names or host names. Use synthetic values (WiFi names, board identifiers, tokens) in tests and documentation.
 - **Privacy check, mandatory, no exceptions.** It runs before every commit, every push and every text published on GitHub (pull request and issue titles and bodies, comments, release notes), and covers every file the change adds, including images and generated files. Skipping it is never allowed, also for a one-line change or when the user is in a hurry.
   1. Read the whole staged diff (`git diff --cached`), not only its file list, and the full text to publish.

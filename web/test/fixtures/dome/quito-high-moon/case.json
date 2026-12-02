@@ -1,0 +1,114 @@
+{
+  "kind": "date",
+  "text": "13/05/2000",
+  "local_time": "2000-05-13T21:00:00-05:00",
+  "utc": "2000-05-14T02:00:00+00:00",
+  "time_zone": "America/Guayaquil",
+  "latitude": -0.22985,
+  "longitude": -78.52495,
+  "parameters": {
+    "time": "21:00",
+    "moon": true,
+    "true_sky": false,
+    "mag_limit": 5.0,
+    "figure_factor": 1.25,
+    "bright_mag": 0.0,
+    "gamma": 1.0,
+    "min_elevation": 20.0,
+    "d_min_sphere": 1.0,
+    "d_min_cone": 1.8,
+    "d_max_sphere": 3.0,
+    "d_max_cone": 3.0,
+    "d_planet": 3.2,
+    "d_moon": 3.0,
+    "min_wall": 1.0,
+    "planets": true,
+    "figures": "full"
+  },
+  "planets_computed": [
+    {
+      "name": "Mercury",
+      "alt_deg": -33.82,
+      "az_deg": 295.25,
+      "mag": -1.78
+    },
+    {
+      "name": "Venus",
+      "alt_deg": -47.45,
+      "az_deg": 293.32,
+      "mag": -3.91
+    },
+    {
+      "name": "Mars",
+      "alt_deg": -26.2,
+      "az_deg": 294.56,
+      "mag": 1.51
+    },
+    {
+      "name": "Jupiter",
+      "alt_deg": -44.12,
+      "az_deg": 293.38,
+      "mag": -2.02
+    },
+    {
+      "name": "Saturn",
+      "alt_deg": -42.55,
+      "az_deg": 291.8,
+      "mag": 0.18
+    },
+    {
+      "name": "Uranus",
+      "alt_deg": -47.38,
+      "az_deg": 113.1,
+      "mag": 5.85
+    },
+    {
+      "name": "Neptune",
+      "alt_deg": -33.16,
+      "az_deg": 112.33,
+      "mag": 7.77
+    }
+  ],
+  "moon_computed": {
+    "alt_deg": 86.41,
+    "az_deg": 35.23
+  },
+  "text_font": "Liberation Sans",
+  "counts": {
+    "holes": 417,
+    "figure_stars": 74,
+    "figures": [
+      "Boötes",
+      "Canis Minor",
+      "Carina",
+      "Centaurus",
+      "Corona Borealis",
+      "Crux",
+      "Draco",
+      "Hercules",
+      "Leo",
+      "Lupus",
+      "Musca",
+      "Scorpius",
+      "Ursa Major",
+      "Vela"
+    ],
+    "by_zone": {
+      "sphere": 272,
+      "cone": 145
+    },
+    "dropped": 109,
+    "above_max": [
+      "Zavijava",
+      "Pi Vir",
+      "Zaniah",
+      "HIP 60172",
+      "Porrima",
+      "Gam Vir",
+      "Moon"
+    ],
+    "stars": 417,
+    "planets": [],
+    "moon": false
+  }
+}

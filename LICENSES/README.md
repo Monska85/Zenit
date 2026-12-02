@@ -40,6 +40,17 @@ The build of the web app (`just web-build`) writes `THIRD_PARTY_NOTICES.txt` at 
 
 The build fails on a bundled package whose license is not in the allowed list (permissive licenses and those compatible with GPL-3.0-or-later) and on one with no license text; a package with no text gets its file here and an entry in `MISSING_TEXTS`, for that version only. The published site also carries `LICENSE.txt` and `LICENSE-EXCEPTION.txt`.
 
+## Star dome generator data
+
+The star dome generator ([`docs/web/dome-generator-v1.md`](../docs/web/dome-generator-v1.md)) keeps data files of other projects in `web/src/dome/data/`. Its page lists them in its own notices, `dome/THIRD_PARTY_NOTICES.txt`, which arrive with the page.
+
+| File | Source and license |
+| --- | --- |
+| `LiberationSans-Regular.ttf` | Liberation Sans 2.1.5, SIL Open Font License 1.1; its license is [`web/LiberationSans.LICENSE`](web/LiberationSans.LICENSE), the `LICENSE` file of the font's release |
+| `stars.json` | made by `tools/dome_stars.py` from the HYG 4.0 star catalog (astronexus/HYG-Database), CC BY-SA 4.0; the file's header names the source and the license |
+| `ephemeris.bin` | made by `tools/dome_ephemeris.py` from JPL's DE421 ephemeris, which NASA's Jet Propulsion Laboratory distributes freely |
+| `delta-t.json` | made by `tools/dome_delta_t.py` from the built-in Delta T of skyfield 1.55 (MIT license), sampled monthly |
+
 ## Updating
 
 When the framework moves to another ESP-IDF or Arduino-ESP32 release, or a managed component to another version, the build of the notices stops with the name and both versions. Take each text in `firmware/` again from the new version, as the table says, update `pins` in `firmware.json` and the table above. When the build links an archive that no section names, add it to the section of the component it comes from, or a new section with its license and text. A new PlatformIO library goes into `libraries` in `firmware.json` with its license and the names of its license files.

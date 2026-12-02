@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Tests of the web image of the board's www partition: python3 -m unittest discover -s tools"""
 
+import contextlib
 import gzip
+import io
 import hashlib
 import json
 import struct
@@ -24,6 +26,12 @@ class WebImageTest(unittest.TestCase):
         (self.dist / "assets" / "app-abc.js").write_text("console.log(1)", encoding="utf-8")
         (self.dist / "assets" / "app-abc.js.map").write_text("{}", encoding="utf-8")
         (self.dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+        for name in web_image.ROOT_FILES:
+            (self.dist / name).write_text("notice", encoding="utf-8")
+        # The app's static files, as web/public holds them.
+        self.public = Path(self.tmp.name) / "public"
+        self.public.mkdir()
+        (self.public / "favicon.svg").write_text("<svg/>", encoding="utf-8")
         self.write_manifest(
             {
                 "index.html": {"file": "assets/app-abc.js", "isEntry": True, "dynamicImports": [web_image.INSTALLER_ENTRY]},
@@ -40,8 +48,8 @@ class WebImageTest(unittest.TestCase):
                     (self.dist / name).write_text("x", encoding="utf-8")
 
     def test_every_file_is_gzipped_with_its_type_and_cache_rule(self):
-        files = web_image.collect(self.dist)
-        self.assertEqual([f[0] for f in files], ["assets/app-abc.js", "favicon.svg", "index.html"])
+        files = web_image.collect(self.dist, self.public)
+        self.assertEqual([f[0] for f in files], [*web_image.ROOT_FILES[::-1], "assets/app-abc.js", "favicon.svg", "index.html"])
         by_path = {path: (media, data, immutable) for path, media, data, immutable in files}
         self.assertEqual(gzip.decompress(by_path["index.html"][1]), b"<html></html>")
         self.assertEqual(by_path["index.html"][0], "text/html; charset=utf-8")
@@ -70,23 +78,31 @@ class WebImageTest(unittest.TestCase):
                 "_stub": {"file": "assets/stub-4.js"},
             }
         )
-        paths = [f[0] for f in web_image.collect(self.dist)]
+        paths = [f[0] for f in web_image.collect(self.dist, self.public)]
         self.assertEqual(
             paths,
-            ["assets/app-abc.js", "assets/lazy-2.js", "assets/shared-3.css", "assets/shared-3.js", "favicon.svg", "index.html"],
+            [
+                *sorted(web_image.ROOT_FILES),
+                "assets/app-abc.js",
+                "assets/lazy-2.js",
+                "assets/shared-3.css",
+                "assets/shared-3.js",
+                "favicon.svg",
+                "index.html",
+            ],
         )
 
     def test_a_build_without_its_manifest_is_refused(self):
         (self.dist / ".vite" / "manifest.json").unlink()
         with self.assertRaises(web_image.AssetsError):
-            web_image.collect(self.dist)
+            web_image.collect(self.dist, self.public)
 
     def test_a_manifest_without_the_installer_is_refused(self):
         (self.dist / ".vite" / "manifest.json").write_text(
             json.dumps({"index.html": {"file": "assets/app-abc.js", "isEntry": True}}), encoding="utf-8"
         )
         with self.assertRaises(web_image.AssetsError):
-            web_image.collect(self.dist)
+            web_image.collect(self.dist, self.public)
 
     def test_the_image_of_one_page_has_the_layout_of_the_specification(self):
         page = gzip.compress(b"<html></html>", mtime=0)
@@ -130,15 +146,15 @@ class WebImageTest(unittest.TestCase):
                 web_image.read_image(image)
 
     def test_the_output_is_the_same_for_the_same_input(self):
-        first = web_image.build_image(web_image.collect(self.dist), "1.0.0", 1, 1)
-        second = web_image.build_image(web_image.collect(self.dist), "1.0.0", 1, 1)
+        first = web_image.build_image(web_image.collect(self.dist, self.public), "1.0.0", 1, 1)
+        second = web_image.build_image(web_image.collect(self.dist, self.public), "1.0.0", 1, 1)
         self.assertEqual(first, second)
         self.assertEqual(web_image.read_header(first), ("1.0.0", 1, 1))
 
     def test_a_version_that_is_not_a_release_is_refused(self):
         for version in ("1.2", "1.2.3-rc.1", "01.2.3", "123456.123456.1234", "1000000.0.0"):
             with self.subTest(version=version), self.assertRaises(web_image.AssetsError):
-                web_image.build_image(web_image.collect(self.dist), version, 1, 1)
+                web_image.build_image(web_image.collect(self.dist, self.public), version, 1, 1)
 
     def test_an_image_larger_than_the_partition_is_refused(self):
         big = [("index.html", "text/html; charset=utf-8", bytes(web_image.PARTITION_SIZE), False)]
@@ -162,25 +178,120 @@ class WebImageTest(unittest.TestCase):
     def test_an_unbuilt_web_app_is_refused(self):
         (self.dist / "index.html").unlink()
         with self.assertRaises(web_image.AssetsError):
-            web_image.collect(self.dist)
+            web_image.collect(self.dist, self.public)
 
     def test_a_file_with_no_known_type_is_refused(self):
         (self.dist / "data.bin").write_bytes(b"x")
+        (self.dist / "index.html").write_text('<html><link href="./data.bin"></html>', encoding="utf-8")
         with self.assertRaises(web_image.AssetsError):
-            web_image.collect(self.dist)
+            web_image.collect(self.dist, self.public)
 
     def test_a_path_the_board_cannot_serve_is_refused(self):
         for name in ("a b.js", "a..b.js"):
             path = self.dist / name
             path.write_text("x", encoding="utf-8")
+            (self.dist / "index.html").write_text(f'<html><script src="./{name}"></script></html>', encoding="utf-8")
             with self.subTest(name=name), self.assertRaises(web_image.AssetsError):
-                web_image.collect(self.dist)
+                web_image.collect(self.dist, self.public)
             path.unlink()
+
+    def write_two_pages(self):
+        """A build of the app and the star dome generator, with a stylesheet naming a font and a stray file."""
+        (self.dist / "dome").mkdir()
+        (self.dist / "dome" / "index.html").write_text('<script src="../assets/dome-9.js"></script>', encoding="utf-8")
+        (self.dist / "dome" / "THIRD_PARTY_NOTICES.txt").write_text("notice", encoding="utf-8")
+        (self.dist / "assets" / "font-5.woff2").write_bytes(b"font")
+        (self.dist / "assets" / "dome-locale-it-8.js").write_text("x", encoding="utf-8")
+        (self.dist / "stray.txt").write_text("x", encoding="utf-8")
+        self.write_manifest(
+            {
+                "index.html": {
+                    "file": "assets/app-abc.js",
+                    "isEntry": True,
+                    "imports": ["_shared"],
+                    "css": ["assets/app-6.css"],
+                    "dynamicImports": [web_image.INSTALLER_ENTRY],
+                },
+                "_shared": {"file": "assets/shared-3.js"},
+                "dome/index.html": {
+                    "file": "assets/dome-9.js",
+                    "isEntry": True,
+                    "imports": ["_shared"],
+                    "dynamicImports": ["_dome-locale-it"],
+                    "assets": ["assets/stars-7.json"],
+                },
+                "_dome-locale-it": {"file": "assets/dome-locale-it-8.js"},
+            }
+        )
+        (self.dist / "assets" / "app-6.css").write_text(
+            'a{background:url("data:image/png;base64,AA==")}@font-face{src:url(./font-5.woff2) format("woff2")}',
+            encoding="utf-8",
+        )
+
+    def test_only_the_allow_list_is_packed(self):
+        self.write_two_pages()
+        self.assertEqual(
+            [f[0] for f in web_image.collect(self.dist, self.public)],
+            [
+                *sorted(web_image.ROOT_FILES),
+                "assets/app-6.css",
+                "assets/app-abc.js",
+                "assets/font-5.woff2",
+                "assets/shared-3.js",
+                "favicon.svg",
+                "index.html",
+            ],
+        )
+
+    def test_a_file_of_the_allow_list_that_is_missing_is_refused(self):
+        self.write_two_pages()
+        for name in ("assets/font-5.woff2", "assets/shared-3.js", web_image.ROOT_FILES[0]):
+            path = self.dist / name
+            data = path.read_bytes()
+            path.unlink()
+            with self.subTest(name=name), self.assertRaises(web_image.AssetsError):
+                web_image.collect(self.dist, self.public)
+            path.write_bytes(data)
+
+    def test_a_file_of_the_generator_is_refused_even_when_the_app_names_it(self):
+        self.write_two_pages()
+        for ref in ("./dome/index.html", "./assets/dome-locale-it-8.js"):
+            (self.dist / "index.html").write_text(f'<html><link href="{ref}"></html>', encoding="utf-8")
+            with self.subTest(ref=ref), self.assertRaises(web_image.AssetsError):
+                web_image.collect(self.dist, self.public)
+
+    def test_references_inside_comments_are_not_followed(self):
+        (self.dist / "index.html").write_text('<html><!-- <script src="./gone.js"></script> --></html>', encoding="utf-8")
+        (self.dist / "assets" / "app-6.css").write_text("/* url(./gone.woff2) */ a{}", encoding="utf-8")
+        self.write_manifest({"index.html": {"file": "assets/app-abc.js", "isEntry": True, "css": ["assets/app-6.css"],
+                                            "dynamicImports": [web_image.INSTALLER_ENTRY]}})
+        paths = [f[0] for f in web_image.collect(self.dist, self.public)]
+        self.assertIn("assets/app-6.css", paths)
+        self.assertNotIn("gone.js", paths)
+
+    def test_a_manifest_without_the_app_entry_is_refused(self):
+        self.write_manifest({"src/main.tsx": {"file": "assets/app-abc.js", "isEntry": True}})
+        with self.assertRaises(web_image.AssetsError):
+            web_image.collect(self.dist, self.public)
+
+    def test_references_resolve_inside_the_build(self):
+        self.assertEqual(web_image.local("../font.woff2", "assets/css"), "assets/font.woff2")
+        self.assertEqual(web_image.local("/favicon.svg", "assets"), "favicon.svg")
+        self.assertEqual(web_image.local("./a.js?v=1#x", ""), "a.js")
+        for ref in ("https://example.com/a.js", "//example.com/a.js", "data:image/png;base64,AA==", "#top", ""):
+            self.assertIsNone(web_image.local(ref, "assets"))
+        with self.assertRaises(web_image.AssetsError):
+            web_image.local("../../a.js", "assets")
 
     def test_the_command_line_writes_the_image(self):
         out = Path(self.tmp.name) / "out" / "zenit-web-1.0.0.bin"
-        self.assertEqual(web_image.main(["--dist", str(self.dist), "--version", "1.0.0", "--out", str(out)]), 0)
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            code = web_image.main(["--dist", str(self.dist), "--public", str(self.public), "--version", "1.0.0", "--out", str(out)])
+        self.assertEqual(code, 0)
         self.assertEqual(web_image.read_header(out.read_bytes())[0], "1.0.0")
+        size = out.stat().st_size
+        self.assertIn(f": {size} bytes, {100 * size / web_image.PARTITION_SIZE:.1f}% of the www partition", printed.getvalue())
 
     def test_the_command_line_refuses_an_app_that_does_not_speak_the_firmware_protocol(self):
         path = Path(self.tmp.name) / "speaks.json"
@@ -188,14 +299,15 @@ class WebImageTest(unittest.TestCase):
         header = Path(self.tmp.name) / "proto_limits.h"
         header.write_text("constexpr uint8_t PROTOCOL_VERSION = 1;\n", encoding="utf-8")
         out = Path(self.tmp.name) / "image.bin"
-        args = ["--dist", str(self.dist), "--version", "1.0.0", "--out", str(out), "--range", str(path)]
+        args = ["--dist", str(self.dist), "--public", str(self.public), "--version", "1.0.0", "--out", str(out)]
+        args += ["--range", str(path)]
         self.assertEqual(web_image.main(args + ["--protocol-header", str(header)]), 1)
         self.assertFalse(out.exists())
 
     def test_the_command_line_reports_an_unbuilt_app(self):
         (self.dist / "index.html").unlink()
         out = Path(self.tmp.name) / "image.bin"
-        self.assertEqual(web_image.main(["--dist", str(self.dist), "--version", "1.0.0", "--out", str(out)]), 1)
+        self.assertEqual(web_image.main(["--dist", str(self.dist), "--public", str(self.public), "--version", "1.0.0", "--out", str(out)]), 1)
         self.assertFalse(out.exists())
 
 

@@ -18,6 +18,7 @@ The project is under construction. This version holds the light engine, the comm
 | [`docs/board/wifi-and-updates-v1.md`](docs/board/wifi-and-updates-v1.md) | WiFi, Improv setup, the served web app, updates and rollback |
 | [`docs/protocol/protocol-v1.md`](docs/protocol/protocol-v1.md)       | The command protocol over USB and WiFi                        |
 | [`docs/web/web-app-v1.md`](docs/web/web-app-v1.md)                   | The web app: views, connection, wording, privacy, tests       |
+| [`docs/web/dome-generator-v1.md`](docs/web/dome-generator-v1.md)     | The star dome generator: inputs, hole rules, geometry, tests  |
 | [`conformance/README.md`](conformance/README.md)                     | Test cases every implementation must pass                     |
 
 ## Safety

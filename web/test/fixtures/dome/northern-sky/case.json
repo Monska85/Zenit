@@ -1,0 +1,214 @@
+{
+  "kind": "hemisphere",
+  "hemisphere": "north",
+  "text": "NORTHERN SKY",
+  "projection": {
+    "shift": 9.0,
+    "direction": 150.0,
+    "k": 0.65
+  },
+  "parameters": {
+    "mag_scale": 4.0,
+    "mag_background": 3.75,
+    "figure_factor": 1.25,
+    "bright_mag": 0.0,
+    "gamma": 1.0,
+    "d_min_sphere": 1.0,
+    "d_min_cone": 1.8,
+    "d_max_sphere": 3.0,
+    "d_max_cone": 3.0,
+    "min_wall": 1.0,
+    "figure_wall": 1.0,
+    "rotation": 0.0,
+    "belt": 2.2,
+    "figures": "full"
+  },
+  "text_font": "Arial",
+  "counts": {
+    "holes": 232,
+    "figure_stars": 140,
+    "figures": [
+      "Andromeda",
+      "Aquila",
+      "Auriga",
+      "Boötes",
+      "Cassiopeia",
+      "Cepheus",
+      "Corona Borealis",
+      "Cygnus",
+      "Draco",
+      "Gemini",
+      "Hercules",
+      "Leo",
+      "Lyra",
+      "Orion",
+      "Pegasus",
+      "Perseus",
+      "Taurus",
+      "Ursa Major",
+      "Ursa Minor"
+    ],
+    "by_zone": {
+      "cone": 121,
+      "sphere": 111
+    },
+    "dropped": 25,
+    "above_max": [],
+    "dropped_figure_stars": [
+      {
+        "star": "Propus",
+        "figure": "Gemini",
+        "near": "Tejat"
+      },
+      {
+        "star": "Chamukuy",
+        "figure": "Taurus",
+        "near": "Aldebaran"
+      },
+      {
+        "star": "Atlas",
+        "figure": "Taurus",
+        "near": "Alcyone"
+      },
+      {
+        "star": "Pi-4 Ori",
+        "figure": "Orion",
+        "near": "Tabit"
+      },
+      {
+        "star": "Saclateni",
+        "figure": "Auriga",
+        "near": "Haedus"
+      },
+      {
+        "star": "Electra",
+        "figure": "Taurus",
+        "near": "Alcyone"
+      },
+      {
+        "star": "Secunda Hyadum",
+        "figure": "Taurus",
+        "near": "Prima Hyadum"
+      },
+      {
+        "star": "Maia",
+        "figure": "Taurus",
+        "near": "Alcyone"
+      },
+      {
+        "star": "Merope",
+        "figure": "Taurus",
+        "near": "Alcyone"
+      },
+      {
+        "star": "Phi Her",
+        "figure": "Hercules",
+        "near": "Tau Her"
+      },
+      {
+        "star": "Taygeta",
+        "figure": "Taurus",
+        "near": "Alcyone"
+      },
+      {
+        "star": "Zet-1 Lyr",
+        "figure": "Lyra",
+        "near": "Vega"
+      },
+      {
+        "star": "Del CrB",
+        "figure": "Corona Borealis",
+        "near": "Gam CrB"
+      }
+    ],
+    "shrunk": [
+      {
+        "star": "Altair",
+        "from_mm": 3.0,
+        "to_mm": 1.4
+      },
+      {
+        "star": "Tarazed",
+        "from_mm": 2.0,
+        "to_mm": 1.0
+      },
+      {
+        "star": "Almaaz",
+        "from_mm": 2.6,
+        "to_mm": 2.3
+      },
+      {
+        "star": "Haedus",
+        "from_mm": 2.6,
+        "to_mm": 2.3
+      },
+      {
+        "star": "Sulafat",
+        "from_mm": 1.7,
+        "to_mm": 1.2
+      },
+      {
+        "star": "Sheliak",
+        "from_mm": 1.6,
+        "to_mm": 1.1
+      },
+      {
+        "star": "Aldebaran",
+        "from_mm": 3.0,
+        "to_mm": 2.8
+      },
+      {
+        "star": "Ain",
+        "from_mm": 2.4,
+        "to_mm": 2.3
+      },
+      {
+        "star": "Alphecca",
+        "from_mm": 2.4,
+        "to_mm": 1.1
+      },
+      {
+        "star": "Gam CrB",
+        "from_mm": 1.4,
+        "to_mm": 1.0
+      },
+      {
+        "star": "Ras Elased Australis",
+        "from_mm": 2.6,
+        "to_mm": 2.0
+      },
+      {
+        "star": "Rasalas",
+        "from_mm": 2.3,
+        "to_mm": 1.8
+      },
+      {
+        "star": "Rastaban",
+        "from_mm": 2.7,
+        "to_mm": 2.3
+      },
+      {
+        "star": "Nu-1 Dra",
+        "from_mm": 2.2,
+        "to_mm": 1.9
+      }
+    ],
+    "not_found": [],
+    "belt": [
+      {
+        "star": "Alnitak",
+        "from_mm": 1.79,
+        "to_mm": 2.2
+      },
+      {
+        "star": "Mintaka",
+        "from_mm": 1.76,
+        "to_mm": 2.2
+      }
+    ],
+    "diameter_range_mm": [
+      1.0,
+      3.0
+    ]
+  }
+}

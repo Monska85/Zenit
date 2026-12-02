@@ -1,0 +1,107 @@
+{
+  "kind": "date",
+  "text": "04/07/2026",
+  "local_time": "2026-07-04T21:00:00-04:00",
+  "utc": "2026-07-05T01:00:00+00:00",
+  "time_zone": "America/New_York",
+  "latitude": 40.71427,
+  "longitude": -74.00597,
+  "parameters": {
+    "time": "21:00",
+    "moon": false,
+    "true_sky": false,
+    "mag_limit": 5.0,
+    "figure_factor": 1.25,
+    "bright_mag": 0.0,
+    "gamma": 1.0,
+    "min_elevation": 20.0,
+    "d_min_sphere": 1.0,
+    "d_min_cone": 1.8,
+    "d_max_sphere": 3.0,
+    "d_max_cone": 3.0,
+    "d_planet": 3.2,
+    "d_moon": 3.0,
+    "min_wall": 1.0,
+    "planets": true,
+    "figures": "full"
+  },
+  "planets_computed": [
+    {
+      "name": "Mercury",
+      "alt_deg": -1.17,
+      "az_deg": 294.65,
+      "mag": 3.27
+    },
+    {
+      "name": "Venus",
+      "alt_deg": 19.8,
+      "az_deg": 272.79,
+      "mag": -4.07
+    },
+    {
+      "name": "Mars",
+      "alt_deg": -26.16,
+      "az_deg": 340.74,
+      "mag": 1.3
+    },
+    {
+      "name": "Jupiter",
+      "alt_deg": 5.46,
+      "az_deg": 292.26,
+      "mag": -1.8
+    },
+    {
+      "name": "Saturn",
+      "alt_deg": -38.08,
+      "az_deg": 39.21,
+      "mag": 0.76
+    },
+    {
+      "name": "Uranus",
+      "alt_deg": -26.3,
+      "az_deg": 341.31,
+      "mag": 5.8
+    },
+    {
+      "name": "Neptune",
+      "alt_deg": -35.42,
+      "az_deg": 51.23,
+      "mag": 7.76
+    }
+  ],
+  "moon_computed": null,
+  "text_font": "Liberation Sans",
+  "counts": {
+    "holes": 396,
+    "figure_stars": 82,
+    "figures": [
+      "Aquila",
+      "Boötes",
+      "Cepheus",
+      "Corona Borealis",
+      "Cygnus",
+      "Draco",
+      "Hercules",
+      "Leo",
+      "Lyra",
+      "Scorpius",
+      "Ursa Major",
+      "Ursa Minor"
+    ],
+    "by_zone": {
+      "sphere": 236,
+      "cone": 160
+    },
+    "dropped": 75,
+    "above_max": [
+      "Seginus",
+      "Nekkar",
+      "HIP 73695",
+      "Alkalurops",
+      "Nu-2 Boo"
+    ],
+    "stars": 396,
+    "planets": [],
+    "moon": false
+  }
+}

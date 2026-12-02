@@ -1,0 +1,101 @@
+{
+  "kind": "date",
+  "text": "20/03/2010",
+  "local_time": "2010-03-20T21:00:00+00:00",
+  "utc": "2010-03-20T21:00:00+00:00",
+  "time_zone": "Atlantic/Reykjavik",
+  "latitude": 64.13548,
+  "longitude": -21.89541,
+  "parameters": {
+    "time": "21:00",
+    "moon": false,
+    "true_sky": true,
+    "mag_limit": 5.5,
+    "figure_factor": 1.25,
+    "bright_mag": 0.0,
+    "gamma": 1.0,
+    "min_elevation": 20.0,
+    "d_min_sphere": 1.0,
+    "d_min_cone": 1.8,
+    "d_max_sphere": 3.0,
+    "d_max_cone": 3.0,
+    "d_planet": 3.2,
+    "d_moon": 3.0,
+    "min_wall": 1.0,
+    "planets": true,
+    "figures": "full"
+  },
+  "planets_computed": [
+    {
+      "name": "Mercury",
+      "alt_deg": -4.86,
+      "az_deg": 284.59,
+      "mag": -1.64
+    },
+    {
+      "name": "Venus",
+      "alt_deg": 2.6,
+      "az_deg": 277.64,
+      "mag": -3.9
+    },
+    {
+      "name": "Mars",
+      "alt_deg": 48.19,
+      "az_deg": 162.63,
+      "mag": -0.09
+    },
+    {
+      "name": "Jupiter",
+      "alt_deg": -20.98,
+      "az_deg": 299.64,
+      "mag": -2.04
+    },
+    {
+      "name": "Saturn",
+      "alt_deg": 9.85,
+      "az_deg": 106.55,
+      "mag": 0.52
+    },
+    {
+      "name": "Uranus",
+      "alt_deg": -12.02,
+      "az_deg": 291.09,
+      "mag": 6.02
+    },
+    {
+      "name": "Neptune",
+      "alt_deg": -32.19,
+      "az_deg": 314.35,
+      "mag": 7.83
+    }
+  ],
+  "moon_computed": null,
+  "text_font": "Liberation Sans",
+  "counts": {
+    "holes": 690,
+    "figure_stars": 0,
+    "figures": [],
+    "by_zone": {
+      "sphere": 404,
+      "cone": 286
+    },
+    "dropped": 242,
+    "above_max": [
+      "HIP 29490",
+      "HIP 32438",
+      "HIP 32864",
+      "HIP 33048",
+      "HIP 33104",
+      "HIP 33449",
+      "HIP 35146",
+      "HIP 37609",
+      "HIP 40215",
+      "HIP 42080"
+    ],
+    "stars": 689,
+    "planets": [
+      "Mars"
+    ],
+    "moon": false
+  }
+}

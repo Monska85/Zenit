@@ -1,0 +1,114 @@
+{
+  "kind": "date",
+  "text": "24/12/1999",
+  "local_time": "1999-12-24T21:00:00-05:00",
+  "utc": "1999-12-25T02:00:00+00:00",
+  "time_zone": "America/Guayaquil",
+  "latitude": -0.22985,
+  "longitude": -78.52495,
+  "parameters": {
+    "time": "21:00",
+    "moon": true,
+    "true_sky": false,
+    "mag_limit": 4.5,
+    "figure_factor": 1.25,
+    "bright_mag": 0.0,
+    "gamma": 1.0,
+    "min_elevation": 20.0,
+    "d_min_sphere": 1.0,
+    "d_min_cone": 1.8,
+    "d_max_sphere": 3.0,
+    "d_max_cone": 3.0,
+    "d_planet": 3.2,
+    "d_moon": 3.0,
+    "min_wall": 1.0,
+    "planets": true,
+    "figures": "full"
+  },
+  "planets_computed": [
+    {
+      "name": "Mercury",
+      "alt_deg": -48.65,
+      "az_deg": 232.91,
+      "mag": -0.56
+    },
+    {
+      "name": "Venus",
+      "alt_deg": -72.41,
+      "az_deg": 200.06,
+      "mag": -4.09
+    },
+    {
+      "name": "Mars",
+      "alt_deg": 10.03,
+      "az_deg": 254.6,
+      "mag": 0.99
+    },
+    {
+      "name": "Jupiter",
+      "alt_deg": 67.39,
+      "az_deg": 293.16,
+      "mag": -2.58
+    },
+    {
+      "name": "Saturn",
+      "alt_deg": 75.96,
+      "az_deg": 336.65,
+      "mag": 0.07
+    },
+    {
+      "name": "Uranus",
+      "alt_deg": 2.45,
+      "az_deg": 252.87,
+      "mag": 5.93
+    },
+    {
+      "name": "Neptune",
+      "alt_deg": -8.85,
+      "az_deg": 250.45,
+      "mag": 7.85
+    }
+  ],
+  "moon_computed": {
+    "alt_deg": 4.96,
+    "az_deg": 70.89
+  },
+  "text_font": "Liberation Sans",
+  "counts": {
+    "holes": 263,
+    "figure_stars": 74,
+    "figures": [
+      "Andromeda",
+      "Auriga",
+      "Canis Major",
+      "Canis Minor",
+      "Carina",
+      "Cassiopeia",
+      "Eridanus",
+      "Gemini",
+      "Grus",
+      "Orion",
+      "Pegasus",
+      "Perseus",
+      "Phoenix",
+      "Taurus",
+      "Tucana"
+    ],
+    "by_zone": {
+      "sphere": 156,
+      "cone": 107
+    },
+    "dropped": 53,
+    "above_max": [
+      "Del Cet",
+      "Kaffaljidhma",
+      "Menkar"
+    ],
+    "stars": 261,
+    "planets": [
+      "Jupiter",
+      "Saturn"
+    ],
+    "moon": false
+  }
+}

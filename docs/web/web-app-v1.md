@@ -133,7 +133,7 @@ A lost connection shows the shell's one banner (see [Views](#views)) above the p
 
 ### Privacy
 
-Reached from the footer link on every page. States, in plain sentences, what the app does with data (see [Privacy rules](#privacy-rules)), and links the license, the third-party notices and the source.
+Reached from the footer link on every page. States, in plain sentences, what the app does with data (see [Privacy rules](#privacy-rules)), and links the license, the third-party notices and the source. One sentence says that the star dome generator of the same site is a separate page with its own privacy note, because it can show a map from OpenStreetMap ([Star dome generator](dome-generator-v1.md#privacy-and-the-one-outside-request)).
 
 ## Connection
 
@@ -362,6 +362,7 @@ The board takes a POSIX TZ string; the app offers the IANA zones. `web/src/devic
 ## Privacy rules
 
 - The app sends nothing to any outside server: no analytics, no fonts, no scripts, no images, no requests but the files of its own site (including `firmware/manifest.json`, and `/board.json` on a page loaded over `http://`) and the board the user connects to, which is always on this computer or the local network (see [WebSocket](#websocket)). The privacy page says so. The content security policy of the page, `default-src 'self'; connect-src 'self' ws:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'`, blocks every other request; browsers let the `ws:` source match `wss:` too, so the address rule is what keeps sockets on the local network. An end-to-end test checks both: an outside `fetch` raises a policy violation, and outside or `wss://` addresses are refused before any socket opens.
+- **The star dome generator** (`<site>/dome/`) is a separate page of the same site with its own content security policy and the one exception to these rules: after the user presses "Show on a map", it loads map tiles from OpenStreetMap ([Star dome generator](dome-generator-v1.md#privacy-and-the-one-outside-request), [ADR 0008](../adr/0008-dome-generator.md)). The rules above, the app's policy and its test are unchanged, and the board never serves the generator.
 - **Frames.** A static site cannot send `frame-ancestors`, so a page that finds itself inside another page's frame shows only "The Zenit app works only in its own browser tab, not inside another page." and a link that opens it in its own tab: no connection, no probe, no controls.
 - Settings, the board's details and the address of the board stay in the browser and travel only to the board.
 - The browser's time zone is read inside the page only to offer it on the Device page and to name the board's zone; it is not stored, and it reaches the board only when the user presses "Use this device's time zone". The time zone search runs in the page.
@@ -399,7 +400,7 @@ Plain, short and warm. "Zenit" for the projector, "light" for what it shines, "d
 
 ## Publishing
 
-- **Site.** One GitHub Pages site holds the latest web app at its root and the latest firmware under `firmware/` (the ESP Web Tools manifest and the firmware parts it writes). The app uses relative URLs, so the site works at `/<repository>/` or anywhere else.
+- **Site.** One GitHub Pages site holds the latest web app at its root, the star dome generator under `dome/` (a second entry of the same build, [Star dome generator](dome-generator-v1.md)) and the latest firmware under `firmware/` (the ESP Web Tools manifest and the firmware parts it writes). The board's web image leaves the generator out. The app uses relative URLs, so the site works at `/<repository>/` or anywhere else.
 - **Releases.** The web app is released by release-please as the package `web`, tags `web-vX.Y.Z`, separately from the firmware (`vX.Y.Z`). A web release attaches `zenit-web-X.Y.Z.tar.gz`; the Pages job assembles the site from the latest of each, whichever released last, and deploys it when the repository is public.
 - **Notices.** The build writes `THIRD_PARTY_NOTICES.txt` at the root of the app, listing every bundled package with its license and the license texts, and fails when a bundled package has a license GPL-3.0-or-later cannot include or no license text. The app's `LICENSE.txt` and `LICENSE-EXCEPTION.txt` are written next to it.
 - **Version.** The Privacy page shows the app version (from `web/package.json`) and links the source of the repository the build runs for.

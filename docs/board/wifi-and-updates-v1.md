@@ -112,7 +112,7 @@ The token is 16 characters from `a-z` and `0-9`, drawn with the hardware random 
 
 ## The served web app
 
-The web app is not part of the firmware: it is one read-only image in its own flash partition, `www`, updated on its own (see [Web updates](#web-updates)). The firmware maps the partition into memory at the start and serves the files from there, so a request allocates nothing. The firmware installer (ESP Web Tools) is left out of the image: the board serves plain http, where a browser gives no USB port, so the served page shows a note instead of the installer and never loads it.
+The web app is not part of the firmware: it is one read-only image in its own flash partition, `www`, updated on its own (see [Web updates](#web-updates)). The firmware maps the partition into memory at the start and serves the files from there, so a request allocates nothing. The firmware installer (ESP Web Tools) is left out of the image: the board serves plain http, where a browser gives no USB port, so the served page shows a note instead of the installer and never loads it. The star dome generator, a second page of the same build, is left out too ([Star dome generator](../web/dome-generator-v1.md#who-and-where)).
 
 ### Flash layout
 
@@ -129,7 +129,7 @@ A firmware slot is 1,769,472 bytes and the firmware must leave at least 64 KiB o
 
 ### Web image
 
-One file, built by `tools/web_image.py` from `web/dist` (`just web-image`) and attached to each web release. Every file is gzipped, in a fixed order and without timestamps, so the same app gives the same image. Vite's build manifest (`.vite/manifest.json`, not in the image) names the files only the installer uses; the build fails when the manifest or the installer's entry is missing. All numbers are little-endian.
+One file, built by `tools/web_image.py` from `web/dist` (`just web-image`) and attached to each web release. Every file is gzipped, in a fixed order and without timestamps, so the same app gives the same image. Vite's build manifest (`.vite/manifest.json`, not in the image) names the files only the installer uses. The image holds an allow list: `index.html`, the files the app's entry reaches (less the installer's), the files `index.html` names, `web/public/` and the notices the build writes at the root; the star dome generator (`dome/`) and anything else are left out ([Star dome generator](../web/dome-generator-v1.md#who-and-where)). The build fails when the manifest, the app's entry, the installer's entry or the generator's entry (once the generator's page is built) is missing, when a file of the allow list is missing, and when a packed path is the generator's. All numbers are little-endian.
 
 The **header** is the first 4,096 bytes; after its fields every byte is zero:
 
