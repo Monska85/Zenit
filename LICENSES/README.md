@@ -47,9 +47,14 @@ The star dome generator ([`docs/web/dome-generator-v1.md`](../docs/web/dome-gene
 | File | Source and license |
 | --- | --- |
 | `LiberationSans-Regular.ttf` | Liberation Sans 2.1.5, SIL Open Font License 1.1; its license is [`web/LiberationSans.LICENSE`](web/LiberationSans.LICENSE), the `LICENSE` file of the font's release |
+| `cities.json` | made by `tools/dome_cities.py` from GeoNames (`cities15000.zip`, `admin1CodesASCII.txt`, `alternateNamesV2.zip`), CC BY 4.0; the file's header names the source, the download date and the license |
 | `stars.json` | made by `tools/dome_stars.py` from the HYG 4.0 star catalog (astronexus/HYG-Database), CC BY-SA 4.0; the file's header names the source and the license |
 | `ephemeris.bin` | made by `tools/dome_ephemeris.py` from JPL's DE421 ephemeris, which NASA's Jet Propulsion Laboratory distributes freely |
-| `delta-t.json` | made by `tools/dome_delta_t.py` from the built-in Delta T of skyfield 1.55 (MIT license), sampled monthly |
+| `delta-t.json` | made by `tools/dome_delta_t.py` from the built-in Delta T of skyfield 1.55 (MIT license), sampled monthly; skyfield's license is [`web/skyfield.LICENSE`](web/skyfield.LICENSE), from its 1.55 release, which also covers the planet magnitude formulas ported from it |
+
+The map's tiles come from OpenStreetMap (data under ODbL 1.0) and are not kept in the repository. The page's notices give the address of each Creative Commons and Open Data Commons license, which those licenses allow in place of the text.
+
+`astronomy-engine` ships no license file in its npm package; [`web/astronomy-engine.LICENSE`](web/astronomy-engine.LICENSE) is its `LICENSE` at the `v2.1.19` tag of its repository, named in `MISSING_TEXTS` of `web/scripts/notices.ts`.
 
 ## Updating
 

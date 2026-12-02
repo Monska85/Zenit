@@ -25,7 +25,7 @@ endif
 UPLOAD_PORT := $(if $(PORT),--upload-port $(PORT),)
 MONITOR_PORT := $(if $(PORT),--port $(PORT),)
 
-.PHONY: help build build-update-test update-server upload web-image upload-web monitor flash sim-build sim sim-live serve cli test tools-test notices release-assets format format-check check clean web-install web-dev web-format web-test web-build web-size web-e2e web-screenshots web-screenshots-update web-check dome-stars dome-ephemeris dome-delta-t dome-acceptance
+.PHONY: help build build-update-test update-server upload web-image upload-web monitor flash sim-build sim sim-live serve cli test tools-test notices release-assets format format-check check clean web-install web-dev web-format web-test web-build web-size web-e2e web-screenshots web-screenshots-update web-check dome-stars dome-cities dome-ephemeris dome-delta-t dome-acceptance
 
 help: ## List the targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 16
@@ -135,6 +135,9 @@ web-check: web-test web-size web-image web-e2e web-screenshots ## The whole web 
 
 dome-stars: ## Make the star dome generator's star file from HYG 4.0 (downloads it, or ARGS="--source hygdata_v40.csv.gz")
 	$(PYTHON) tools/dome_stars.py write $(ARGS)
+
+dome-cities: ## Make the star dome generator's city file from GeoNames (downloads it, or ARGS="--source folder of the three files")
+	$(PYTHON) tools/dome_cities.py write $(ARGS)
 
 dome-ephemeris: ## Make the star dome generator's planet ephemeris from JPL DE421 (needs numpy and jplephem; ARGS="--source de421.bsp")
 	$(PYTHON) tools/dome_ephemeris.py write $(ARGS)

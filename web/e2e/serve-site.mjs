@@ -34,6 +34,9 @@ const TYPES = {
   ".json": "application/json",
   ".txt": "text/plain; charset=utf-8",
   ".bin": "application/octet-stream",
+  ".wasm": "application/wasm",
+  ".ttf": "font/ttf",
+  ".png": "image/png",
 };
 
 createServer((request, response) => {

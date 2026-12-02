@@ -14,8 +14,10 @@ Vite's build manifest (.vite/manifest.json), the files index.html names, the fil
 the files of web/public and the notices the build writes at the root. The firmware installer is left out: a page the
 board serves is plain http, where a browser gives no USB port, so that page never loads it. Anything else in the folder,
 the star dome generator's page and files (docs/web/dome-generator-v1.md#who-and-where) included, is left out whatever
-its name. The build fails when the manifest, the app's entry or the installer's entry is missing, when a file of the
-allow list is missing, and when a packed path is the generator's (under dome/, or a dome-locale- chunk).
+its name. The build fails when the manifest, the app's entry, the installer's entry or the generator's entry is
+missing, when a file of the allow list is missing, when a packed path is the generator's (under dome/, or a
+dome-locale- chunk), when a packed file holds a text of the generator's catalog (web/src/locales/*/dome.json), and when
+the root notices name a package only the generator bundles (the build's .vite/notices.json).
 
 Standard library only.
 """
@@ -47,6 +49,14 @@ MANIFEST = ".vite/manifest.json"
 # The app's entry and the module that loads the firmware installer (ESP Web Tools), as the build manifest names them.
 APP_ENTRY = "index.html"
 INSTALLER_ENTRY = "src/ui/views/installer.tsx"
+# The star dome generator's entry (docs/web/dome-generator-v1.md#who-and-where), never packed.
+GENERATOR_ENTRY = "dome/index.html"
+# The packages each page bundles, written by the build's notices step (web/scripts/notices.ts); not served.
+NOTICES_INDEX = ".vite/notices.json"
+# The generator's catalogs and the app's: a text only the generator has must never be in a packed file.
+LOCALES = Path(__file__).resolve().parent.parent / "web" / "src" / "locales"
+# The shortest piece of a catalog text that is checked: shorter ones could be found by chance.
+MIN_CATALOG_TEXT = 16
 # The files the build writes at the root for the app (web/vite.config.ts).
 ROOT_FILES = ("THIRD_PARTY_NOTICES.txt", "LICENSE.txt", "LICENSE-EXCEPTION.txt")
 # The web app's static files, copied by Vite to the root of the build as they are.
@@ -84,7 +94,7 @@ def app_files(root):
     if not path.is_file():
         raise AssetsError(f"{path} is missing: the web app must be built with its manifest (build.manifest)")
     chunks = json.loads(path.read_text(encoding="utf-8"))
-    for entry in (APP_ENTRY, INSTALLER_ENTRY):
+    for entry in (APP_ENTRY, INSTALLER_ENTRY, GENERATOR_ENTRY):
         if entry not in chunks:
             raise AssetsError(f"{MANIFEST}: no '{entry}', so the app's files cannot be told from the others")
     return reachable(chunks, APP_ENTRY, skip=(INSTALLER_ENTRY,))
@@ -135,6 +145,50 @@ def allow_list(root, public=PUBLIC):
                 raise AssetsError(f"{name} names {ref}, which is not in {root}")
             allowed.add(ref)
     return allowed
+
+
+def catalog_texts(locales=LOCALES):
+    """The pieces of the generator's catalog texts that no other catalog has, at least MIN_CATALOG_TEXT characters
+    long, split at the placeholders."""
+    def texts(value):
+        if isinstance(value, dict):
+            for v in value.values():
+                yield from texts(v)
+        elif isinstance(value, str):
+            yield value
+
+    dome, others = set(), set()
+    for path in sorted(Path(locales).glob("*/*.json")):
+        found = set(texts(json.loads(path.read_text(encoding="utf-8"))))
+        (dome if path.name == "dome.json" else others).update(found)
+    other_text = "\n".join(others)
+    pieces = set()
+    for text in dome:
+        for piece in re.split(r"\{\{[^}]*\}\}", text):
+            piece = piece.strip()
+            if len(piece) >= MIN_CATALOG_TEXT and piece not in other_text:
+                pieces.add(piece)
+    return sorted(pieces)
+
+
+def check_generator_free(root, files, locales=LOCALES):
+    """Fails when a packed file holds a text of the generator's catalog, or when the root notices name a package only
+    the generator bundles."""
+    pieces = catalog_texts(locales)
+    for relative, _, data, _ in files:
+        text = gzip.decompress(data).decode("utf-8", "replace")
+        for piece in pieces:
+            if piece in text or json.dumps(piece)[1:-1] in text:
+                raise AssetsError(f"{relative} holds the generator's text '{piece}'")
+    path = Path(root) / NOTICES_INDEX
+    if not path.is_file():
+        raise AssetsError(f"{path} is missing: the build's notices step writes it")
+    index = json.loads(path.read_text(encoding="utf-8"))
+    notices = (Path(root) / "THIRD_PARTY_NOTICES.txt").read_text(encoding="utf-8")
+    named = set(re.findall(r"^\d+\. (\S+)$", notices, re.M))
+    for package in index.get("generatorOnly", []):
+        if package.rsplit("@", 1)[0] in named:
+            raise AssetsError(f"THIRD_PARTY_NOTICES.txt names {package}, which only the generator bundles")
 
 
 def collect(dist, public=PUBLIC):
@@ -316,7 +370,9 @@ def main(argv=None):
         protocol = firmware_protocol(args.protocol_header)
         if not low <= protocol <= high:
             raise AssetsError(f"the app speaks protocols {low} to {high}, not the firmware's {protocol}")
-        image = build_image(collect(args.dist, args.public), version, low, high)
+        files = collect(args.dist, args.public)
+        check_generator_free(args.dist, files)
+        image = build_image(files, version, low, high)
     except AssetsError as error:
         print(f"web_image: {error}", file=sys.stderr)
         return 1

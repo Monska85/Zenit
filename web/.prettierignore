@@ -11,5 +11,7 @@ src/device/zones.json
 # Made by tools/dome_stars.py and tools/dome_delta_t.py, one row per line
 src/dome/data/stars.json
 src/dome/data/delta-t.json
+# Made by tools/dome_cities.py, columns in a fixed layout
+src/dome/data/cities.json
 # Reference results of the owner's scripts, kept as converted
 test/fixtures/dome

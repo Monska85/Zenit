@@ -1,0 +1,3 @@
+/* The star dome generator's stylesheet: the web app's theme, with the classes of every source, the generator's included. */
+@import "tailwindcss";
+@import "../../theme.css";
