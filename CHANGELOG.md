@@ -2,6 +2,13 @@
 
 All notable changes to the firmware are listed here, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release-please writes a section for each release from the commits on `main`.
 
+## [1.3.0](https://github.com/Monska85/Zenit/compare/v1.2.0...v1.3.0) (2026-12-02)
+
+
+### Added
+
+* **web:** add the star dome generator engine ([#38](https://github.com/Monska85/Zenit/issues/38)) ([bb1abbe](https://github.com/Monska85/Zenit/commit/bb1abbefb4fd5bd339f762e3533f6e9ee6967449))
+
 ## [1.2.0](https://github.com/Monska85/Zenit/compare/v1.1.0...v1.2.0) (2026-11-28)
 
 
