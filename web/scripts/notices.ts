@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The third-party notices of the web app (docs/web/web-app-v1.md#publishing). rollup-plugin-license lists the packages
-// the build bundles; the build writes them, the fixed entries below and the license texts as THIRD_PARTY_NOTICES.txt
-// at the root of the app, and fails on a bundled package whose license GPL-3.0-or-later cannot include or that ships
-// no license text.
+// The third-party notices, one file per page (docs/web/web-app-v1.md#publishing,
+// docs/web/dome-generator-v1.md#licenses). rollup-plugin-license checks every package the build bundles; the
+// packages of each page are those of the chunks its manifest entry reaches (the generator's build worker included),
+// read from each chunk's module ids. The web app's THIRD_PARTY_NOTICES.txt at the root lists its packages, the fixed
+// entries below and the prebundled installer; the generator's dome/THIRD_PARTY_NOTICES.txt lists its packages and its
+// data. The build fails on a bundled package whose license GPL-3.0-or-later cannot include or that ships no license
+// text.
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -24,6 +27,7 @@ export const ALLOWED_LICENSES = [
   "GPL-2.0-or-later",
   "GPL-3.0-or-later",
   "MPL-2.0",
+  "CC0-1.0",
 ];
 const LGPL = /^LGPL-(2\.0|2\.1|3\.0)(-only|-or-later|\+)?$/;
 
@@ -86,6 +90,8 @@ export const MISSING_TEXTS: Record<string, string> = {
   "react-remove-scroll-bar@2.3.8": "react-remove-scroll-bar.LICENSE",
   // https://github.com/lit/lit/blob/%40lit-labs/ssr-dom-shim%401.6.0/LICENSE
   "@lit-labs/ssr-dom-shim@1.6.0": "lit.LICENSE",
+  // https://github.com/cosinekitty/astronomy/blob/v2.1.19/LICENSE
+  "astronomy-engine@2.1.19": "astronomy-engine.LICENSE",
 };
 
 /** Packages published already bundled: their files hold their own dependencies, which the bundler cannot see. Their
@@ -140,11 +146,93 @@ function sourceOf(pkg: BundledPackage): string {
   return (repository ?? pkg.homepage ?? "").replace(/^git\+/, "").replace(/\.git$/, "") || "not given by the package";
 }
 
-/** The notices: the fixed entries, then every bundled package by name, then the license texts, each once. */
+/** Data a page ships that is not software: its license text in LICENSES/web/, or the address of its license. */
+export interface DataEntry {
+  name: string;
+  license: string;
+  source: string;
+  note: string;
+  files: string[];
+  url?: string;
+}
+
+/** What one page's notices hold besides its packages. */
+export interface NoticePage {
+  title: string;
+  intro: string;
+  fixed: FixedEntry[];
+  data: DataEntry[];
+}
+
+export const APP_PAGE: NoticePage = {
+  title: "Zenit web app: third-party notices",
+  intro: "The Zenit web app is free software",
+  fixed: FIXED_ENTRIES,
+  data: [],
+};
+
+export const DOME_DATA: DataEntry[] = [
+  {
+    name: "HYG star database 4.0",
+    license: "CC BY-SA 4.0",
+    source: "https://github.com/astronexus/HYG-Database",
+    note: "The star file stars.json is a derived database under the same license, made by tools/dome_stars.py.",
+    files: [],
+    url: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  {
+    name: "GeoNames",
+    license: "CC BY 4.0",
+    source: "https://www.geonames.org/",
+    note: "The city file cities.json is made from GeoNames by tools/dome_cities.py.",
+    files: [],
+    url: "https://creativecommons.org/licenses/by/4.0/",
+  },
+  {
+    name: "OpenStreetMap",
+    license: "ODbL 1.0 (data), tiles under the OpenStreetMap Foundation's tile usage policy",
+    source: "https://www.openstreetmap.org/copyright",
+    note: "Map tiles, loaded only when the map is shown. Map data (c) OpenStreetMap contributors.",
+    files: [],
+    url: "https://opendatacommons.org/licenses/odbl/1-0/",
+  },
+  {
+    name: "Liberation Sans 2.1.5",
+    license: "OFL-1.1",
+    source: "https://github.com/liberationfonts/liberation-fonts",
+    note: "The font of the engraved text.",
+    files: ["LiberationSans.LICENSE"],
+  },
+  {
+    name: "JPL DE421 planetary ephemeris",
+    license: "distributed freely by NASA's Jet Propulsion Laboratory",
+    source: "https://ssd.jpl.nasa.gov/planets/eph_export.html",
+    note: "The planet file ephemeris.bin is refitted from DE421 by tools/dome_ephemeris.py.",
+    files: [],
+  },
+  {
+    name: "skyfield 1.55",
+    license: "MIT",
+    source: "https://rhodesmill.org/skyfield/",
+    note: "The planet magnitude formulas are ported from skyfield, and delta-t.json is sampled from its Delta T.",
+    files: ["skyfield.LICENSE"],
+  },
+];
+
+export const DOME_PAGE: NoticePage = {
+  title: "Zenit star dome generator: third-party notices",
+  intro: "The Zenit star dome generator is free software",
+  fixed: [],
+  data: DOME_DATA,
+};
+
+/** The notices: the fixed entries, then every bundled package by name, then the data, then the license texts, each
+ * once. */
 export function renderNotices(
   packages: BundledPackage[],
   repository: string = DEFAULT_REPOSITORY_URL,
   read: (file: string) => string = (file) => readFileSync(LICENSES_DIR + file, "utf8"),
+  page: NoticePage = APP_PAGE,
 ): string {
   const texts: Array<{ label: string; text: string }> = [];
   const refer = (label: string, text: string): string => {
@@ -154,7 +242,7 @@ export function renderNotices(
     return `[${texts.length}]`;
   };
   const entries: string[][] = [];
-  for (const entry of FIXED_ENTRIES) {
+  for (const entry of page.fixed) {
     const refs = entry.files.map((file) => refer(`${entry.name}: ${file}`, read(file).trimEnd()));
     entries.push([entry.name, entry.version, entry.license, entry.source, refs.join(", "), entry.note]);
   }
@@ -173,10 +261,15 @@ export function renderNotices(
     if (pkg.noticeText?.trim()) refs.push(refer(`${pkg.name}: notice`, pkg.noticeText.trimEnd()));
     entries.push([pkg.name ?? "", pkg.version ?? "", pkg.license ?? "", sourceOf(pkg), refs.join(", "), ""]);
   }
+  const data: string[][] = page.data.map((entry) => {
+    const refs = entry.files.map((file) => refer(`${entry.name}: ${file}`, read(file).trimEnd()));
+    if (entry.url) refs.push(entry.url);
+    return [entry.name, entry.license, entry.source, refs.join(", "), entry.note];
+  });
   const lines = [
-    "Zenit web app: third-party notices",
+    page.title,
     "",
-    "The Zenit web app is free software: you can redistribute it and/or modify it under the terms of the GNU",
+    `${page.intro}: you can redistribute it and/or modify it under the terms of the GNU`,
     "General Public License, version 3 or (at your option) any later version. The source code and LICENSE are at",
     `${repository}.`,
     "",
@@ -189,13 +282,119 @@ export function renderNotices(
     if (note) lines.push(`   ${note}`);
     lines.push(`   License text: ${refs}`, "");
   });
+  if (data.length) {
+    lines.push("", "Data", "====", "");
+    data.forEach(([name, spdx, source, refs, note], i) => {
+      lines.push(`${i + 1}. ${name}`, `   License: ${spdx}`, `   Source: ${source}`, `   ${note}`);
+      if (refs) lines.push(`   License text: ${refs}`);
+      lines.push("");
+    });
+  }
   lines.push("", "License texts", "=============");
   texts.forEach(({ label, text }, i) => lines.push("", `[${i + 1}] ${label}`, "-".repeat(78), text, ""));
   return lines.join("\n") + "\n";
 }
 
-/** The build plugins: the license check of every bundled package, then THIRD_PARTY_NOTICES.txt in the output. */
-export function thirdPartyNotices(repository: string): Plugin[] {
+/** The few parts of an output chunk the page closure reads. */
+export interface ChunkInfo {
+  type: "chunk" | "asset";
+  fileName: string;
+  facadeModuleId?: string | null;
+  imports?: readonly string[];
+  dynamicImports?: readonly string[];
+  moduleIds?: readonly string[];
+}
+
+/** The module ids of every chunk a page's entry reaches, through static and dynamic imports. `entry` is the end of
+ * the entry's HTML path ("/index.html"). */
+export function pageModules(bundle: Record<string, ChunkInfo>, entry: string, root: string): string[] {
+  const start = Object.values(bundle).find(
+    (c) => c.type === "chunk" && c.facadeModuleId?.replaceAll("\\", "/") === `${root}${entry}`,
+  );
+  if (!start) throw new Error(`no chunk for the entry ${entry}`);
+  const seen = new Set<string>();
+  const modules: string[] = [];
+  const visit = (fileName: string): void => {
+    if (seen.has(fileName)) return;
+    seen.add(fileName);
+    const chunk = bundle[fileName];
+    if (!chunk || chunk.type !== "chunk") return;
+    modules.push(...(chunk.moduleIds ?? []));
+    for (const next of [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])]) visit(next);
+  };
+  visit(start.fileName);
+  return modules;
+}
+
+/** The folder of the npm package a module comes from, or null for the project's own code. */
+export function packageFolder(moduleId: string): string | null {
+  const path = moduleId.replace(/^\0/, "").split("?")[0]?.replaceAll("\\", "/") ?? "";
+  const match = /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(path);
+  return match?.[1] ?? null;
+}
+
+/** A package's notice data, read from its folder. */
+export function readPackage(dir: string): BundledPackage {
+  const meta = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+    name: string;
+    version: string;
+    license?: string;
+    repository?: string | { url: string };
+    homepage?: string;
+  };
+  const files = readdirSync(dir);
+  const text = (pattern: RegExp): string | null => {
+    const file = files.find((f) => pattern.test(f));
+    return file ? readFileSync(join(dir, file), "utf8") : null;
+  };
+  return {
+    name: meta.name,
+    version: meta.version,
+    license: meta.license ?? null,
+    licenseText: text(/^(licen[cs]e|copying)/i),
+    noticeText: text(/^notice/i),
+    repository: meta.repository ?? null,
+    homepage: meta.homepage ?? null,
+  };
+}
+
+const key = (pkg: BundledPackage): string => `${pkg.name}@${pkg.version}`;
+
+/** The packages of a set of modules, each once. */
+export function packagesOf(
+  modules: Iterable<string>,
+  read: (dir: string) => BundledPackage = readPackage,
+): BundledPackage[] {
+  const found = new Map<string, BundledPackage>();
+  const dirs = new Set<string>();
+  for (const id of modules) {
+    const dir = packageFolder(id);
+    if (dir !== null) dirs.add(dir);
+  }
+  for (const dir of [...dirs].sort()) {
+    const pkg = read(dir);
+    if (!found.has(key(pkg))) found.set(key(pkg), pkg);
+  }
+  return [...found.values()];
+}
+
+/** The module ids of the generator's build worker, which Vite bundles on its own before the page. */
+const workerModuleIds = new Set<string>();
+
+/** The worker build's plugin that keeps its module ids for the generator's notices. */
+export function workerNotices(): Plugin {
+  return {
+    name: "worker-notices",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle))
+        if (chunk.type === "chunk") chunk.moduleIds.forEach((id) => workerModuleIds.add(id));
+    },
+  };
+}
+
+/** The build plugins: the license check of every bundled package, then each page's THIRD_PARTY_NOTICES.txt. */
+export function thirdPartyNotices(repository: string, root: string): Plugin[] {
   let bundled: BundledPackage[] = [];
   const check = license({
     thirdParty: {
@@ -216,24 +415,52 @@ export function thirdPartyNotices(repository: string): Plugin[] {
     {
       name: "third-party-notices",
       apply: "build",
-      generateBundle() {
-        const listed = new Set(bundled.map((pkg) => `${pkg.name}@${pkg.version}`));
+      generateBundle(_options, bundle) {
+        const chunks = bundle as unknown as Record<string, ChunkInfo>;
+        const top = root.replaceAll("\\", "/");
+        // The license plugin's description of a package, where it has one, so the app's file stays as it was
+        const described = new Map(bundled.map((pkg) => [key(pkg), pkg]));
+        const asDescribed = (pkg: BundledPackage): BundledPackage => described.get(key(pkg)) ?? pkg;
+        const app = packagesOf(pageModules(chunks, "/index.html", top)).map(asDescribed);
+        const listed = new Set(app.map(key));
         const inside = PREBUNDLED.flatMap((name) => dependencyTree(name)).filter((pkg) => {
-          const key = `${pkg.name}@${pkg.version}`;
-          if (listed.has(key)) return false;
-          listed.add(key);
+          if (listed.has(key(pkg))) return false;
+          listed.add(key(pkg));
           return true;
         });
-        const refused = inside.filter((pkg) => !licenseAllowed(pkg.license));
+        const dome = packagesOf([...pageModules(chunks, "/dome/index.html", top), ...workerModuleIds]).map(asDescribed);
+        const refused = [...inside, ...dome].filter((pkg) => !licenseAllowed(pkg.license));
         if (refused.length) {
-          this.error(
-            `license not allowed: ${refused.map((pkg) => `${pkg.name}@${pkg.version} (${pkg.license})`).join(", ")}`,
-          );
+          this.error(`license not allowed: ${refused.map((pkg) => `${key(pkg)} (${pkg.license})`).join(", ")}`);
         }
         this.emitFile({
           type: "asset",
           fileName: "THIRD_PARTY_NOTICES.txt",
-          source: renderNotices([...bundled, ...inside], repository),
+          source: renderNotices([...app, ...inside], repository),
+        });
+        // For the web image's check that the root notices name no package only the generator bundles
+        const appKeys = new Set(app.map(key));
+        this.emitFile({
+          type: "asset",
+          fileName: ".vite/notices.json",
+          source:
+            JSON.stringify(
+              {
+                app: [...appKeys].sort(),
+                generator: dome.map(key).sort(),
+                generatorOnly: dome
+                  .map(key)
+                  .filter((k) => !appKeys.has(k))
+                  .sort(),
+              },
+              null,
+              2,
+            ) + "\n",
+        });
+        this.emitFile({
+          type: "asset",
+          fileName: "dome/THIRD_PARTY_NOTICES.txt",
+          source: renderNotices(dome, repository, undefined, DOME_PAGE),
         });
       },
     },

@@ -40,6 +40,16 @@ class WebImageTest(unittest.TestCase):
 
     def write_manifest(self, chunks):
         chunks.setdefault(web_image.INSTALLER_ENTRY, {"file": "assets/installer-1.js", "isDynamicEntry": True})
+        chunks.setdefault(web_image.GENERATOR_ENTRY, {"file": "dome/assets/dome-1.js", "isEntry": True})
+        (self.dist / "dome" / "assets").mkdir(parents=True, exist_ok=True)
+        (self.dist / "dome" / "index.html").write_text("<html>generator</html>", encoding="utf-8")
+        # The build's notices index (web/scripts/notices.ts)
+        (self.dist / ".vite").mkdir(exist_ok=True)
+        (self.dist / ".vite" / "notices.json").write_text(
+            json.dumps({"app": ["react@19.0.0"], "generator": ["react@19.0.0", "leaflet@1.9.4"],
+                        "generatorOnly": ["leaflet@1.9.4"]}),
+            encoding="utf-8",
+        )
         (self.dist / ".vite").mkdir(exist_ok=True)
         (self.dist / ".vite" / "manifest.json").write_text(json.dumps(chunks), encoding="utf-8")
         for chunk in chunks.values():
@@ -197,7 +207,7 @@ class WebImageTest(unittest.TestCase):
 
     def write_two_pages(self):
         """A build of the app and the star dome generator, with a stylesheet naming a font and a stray file."""
-        (self.dist / "dome").mkdir()
+        (self.dist / "dome").mkdir(exist_ok=True)
         (self.dist / "dome" / "index.html").write_text('<script src="../assets/dome-9.js"></script>', encoding="utf-8")
         (self.dist / "dome" / "THIRD_PARTY_NOTICES.txt").write_text("notice", encoding="utf-8")
         (self.dist / "assets" / "font-5.woff2").write_bytes(b"font")
@@ -268,6 +278,45 @@ class WebImageTest(unittest.TestCase):
         paths = [f[0] for f in web_image.collect(self.dist, self.public)]
         self.assertIn("assets/app-6.css", paths)
         self.assertNotIn("gone.js", paths)
+
+    def test_a_manifest_without_the_generator_entry_is_refused(self):
+        (self.dist / ".vite" / "manifest.json").write_text(
+            json.dumps({"index.html": {"file": "assets/app-abc.js", "isEntry": True},
+                        web_image.INSTALLER_ENTRY: {"file": "assets/installer-1.js"}}),
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(web_image.AssetsError, "dome/index.html"):
+            web_image.collect(self.dist, self.public)
+
+    def locales(self):
+        """Catalogs of their own: the generator's text, one the app shares, and a short one."""
+        root = Path(self.tmp.name) / "locales"
+        (root / "en").mkdir(parents=True)
+        (root / "en" / "dome.json").write_text(json.dumps({"a": {"b": "The Moon is below the horizon {{x}} now."},
+                                                          "shared": "Choose your language here", "short": "Moon"}),
+                                               encoding="utf-8")
+        (root / "en" / "common.json").write_text(json.dumps({"lang": "Choose your language here"}), encoding="utf-8")
+        return root
+
+    def test_the_catalog_texts_checked_are_the_generator_s_own_long_pieces(self):
+        self.assertEqual(web_image.catalog_texts(self.locales()), ["The Moon is below the horizon"])
+
+    def test_a_packed_file_with_a_generator_text_is_refused(self):
+        locales = self.locales()
+        files = web_image.collect(self.dist, self.public)
+        web_image.check_generator_free(self.dist, files, locales)
+        (self.dist / "assets" / "app-abc.js").write_text('t("The Moon is below the horizon ")', encoding="utf-8")
+        with self.assertRaisesRegex(web_image.AssetsError, "generator's text"):
+            web_image.check_generator_free(self.dist, web_image.collect(self.dist, self.public), locales)
+
+    def test_root_notices_naming_a_generator_only_package_are_refused(self):
+        locales = self.locales()
+        (self.dist / "THIRD_PARTY_NOTICES.txt").write_text("1. react\n   Version: 19.0.0\n2. leaflet\n", encoding="utf-8")
+        with self.assertRaisesRegex(web_image.AssetsError, "leaflet@1.9.4"):
+            web_image.check_generator_free(self.dist, web_image.collect(self.dist, self.public), locales)
+        (self.dist / ".vite" / "notices.json").unlink()
+        with self.assertRaisesRegex(web_image.AssetsError, "notices.json"):
+            web_image.check_generator_free(self.dist, web_image.collect(self.dist, self.public), locales)
 
     def test_a_manifest_without_the_app_entry_is_refused(self):
         self.write_manifest({"src/main.tsx": {"file": "assets/app-abc.js", "isEntry": True}})

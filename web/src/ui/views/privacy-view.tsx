@@ -21,6 +21,7 @@ export function PrivacyView() {
           <li>{t("data.stored")}</li>
           <li>{t("data.secrets")}</li>
           <li>{t("data.firmware")}</li>
+          <li>{t("data.generator")}</li>
         </ul>
       </Card>
       <Card aria-labelledby="privacy-about">
