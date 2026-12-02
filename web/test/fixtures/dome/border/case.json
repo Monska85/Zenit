@@ -1,0 +1,108 @@
+{
+  "kind": "date",
+  "text": "Sweet dreams",
+  "local_time": "2025-06-21T21:00:00+02:00",
+  "utc": "2025-06-21T19:00:00+00:00",
+  "time_zone": "Europe/Zurich",
+  "latitude": 45.99,
+  "longitude": 8.97,
+  "parameters": {
+    "time": "21:00",
+    "moon": false,
+    "true_sky": false,
+    "mag_limit": 5.0,
+    "figure_factor": 1.25,
+    "bright_mag": 0.0,
+    "gamma": 1.0,
+    "min_elevation": 20.0,
+    "d_min_sphere": 1.0,
+    "d_min_cone": 1.8,
+    "d_max_sphere": 3.0,
+    "d_max_cone": 3.0,
+    "d_planet": 3.2,
+    "d_moon": 3.0,
+    "min_wall": 1.0,
+    "planets": true,
+    "figures": "full"
+  },
+  "planets_computed": [
+    {
+      "name": "Mercury",
+      "alt_deg": 17.02,
+      "az_deg": 286.04,
+      "mag": -0.08
+    },
+    {
+      "name": "Venus",
+      "alt_deg": -27.24,
+      "az_deg": 337.86,
+      "mag": -4.2
+    },
+    {
+      "name": "Mars",
+      "alt_deg": 36.08,
+      "az_deg": 246.76,
+      "mag": 1.44
+    },
+    {
+      "name": "Jupiter",
+      "alt_deg": 3.03,
+      "az_deg": 300.97,
+      "mag": -1.89
+    },
+    {
+      "name": "Saturn",
+      "alt_deg": -41.45,
+      "az_deg": 29.83,
+      "mag": 1.0
+    },
+    {
+      "name": "Uranus",
+      "alt_deg": -17.79,
+      "az_deg": 327.55,
+      "mag": 5.83
+    },
+    {
+      "name": "Neptune",
+      "alt_deg": -40.54,
+      "az_deg": 29.14,
+      "mag": 7.77
+    }
+  ],
+  "moon_computed": null,
+  "text_font": "Liberation Sans",
+  "counts": {
+    "holes": 369,
+    "figure_stars": 77,
+    "figures": [
+      "Boötes",
+      "Cepheus",
+      "Corona Borealis",
+      "Cygnus",
+      "Draco",
+      "Gemini",
+      "Hercules",
+      "Leo",
+      "Lyra",
+      "Ursa Major",
+      "Ursa Minor"
+    ],
+    "by_zone": {
+      "sphere": 208,
+      "cone": 161
+    },
+    "dropped": 62,
+    "above_max": [
+      "HIP 64540",
+      "HIP 64844",
+      "HIP 66234",
+      "Alkaid",
+      "Xuange"
+    ],
+    "stars": 368,
+    "planets": [
+      "Mars"
+    ],
+    "moon": false
+  }
+}

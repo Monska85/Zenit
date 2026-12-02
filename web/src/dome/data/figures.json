@@ -1,0 +1,309 @@
+{
+  "comment": "Constellation figures of the star dome generator (docs/web/dome-generator-v1.md#constellation-figures). Each star is a HYG `bayer` designation or `proper` name inside `con`.",
+  "figures": [
+    {
+      "name": "Orion",
+      "con": "Ori",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Zet", "Kap", "Lam", "Iot", "Pi-3", "Pi-4", "Pi-5"],
+      "set": "original"
+    },
+    {
+      "name": "Ursa Major",
+      "con": "UMa",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Zet", "Eta"],
+      "set": "original"
+    },
+    {
+      "name": "Ursa Minor",
+      "con": "UMi",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Zet", "Eta"],
+      "set": "original"
+    },
+    {
+      "name": "Cassiopeia",
+      "con": "Cas",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps"],
+      "set": "original"
+    },
+    {
+      "name": "Cepheus",
+      "con": "Cep",
+      "stars": ["Alp", "Bet", "Gam", "Iot", "Zet"],
+      "set": "original"
+    },
+    {
+      "name": "Cygnus",
+      "con": "Cyg",
+      "stars": ["Alp", "Bet-1", "Gam", "Del", "Eps", "Zet"],
+      "set": "original"
+    },
+    {
+      "name": "Lyra",
+      "con": "Lyr",
+      "stars": ["Alp", "Bet", "Gam", "Del-2", "Zet-1"],
+      "set": "original"
+    },
+    {
+      "name": "Aquila",
+      "con": "Aql",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Zet", "The", "Lam"],
+      "set": "original"
+    },
+    {
+      "name": "Leo",
+      "con": "Leo",
+      "stars": ["Alp", "Bet", "Gam-1", "Del", "Eps", "Zet", "Mu", "The", "Eta"],
+      "set": "original"
+    },
+    {
+      "name": "Gemini",
+      "con": "Gem",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Zet", "Eta", "Mu", "Xi", "Lam"],
+      "set": "original"
+    },
+    {
+      "name": "Taurus",
+      "con": "Tau",
+      "stars": [
+        "Alp",
+        "Bet",
+        "Gam",
+        "Del-1",
+        "Eps",
+        "Zet",
+        "The-2",
+        "Lam",
+        "Alcyone",
+        "Atlas",
+        "Electra",
+        "Maia",
+        "Merope",
+        "Taygeta"
+      ],
+      "set": "original"
+    },
+    {
+      "name": "Auriga",
+      "con": "Aur",
+      "stars": ["Alp", "Bet", "The", "Iot", "Eps", "Eta", "Zet"],
+      "set": "original"
+    },
+    {
+      "name": "Perseus",
+      "con": "Per",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Zet", "Eta"],
+      "set": "original"
+    },
+    {
+      "name": "Pegasus",
+      "con": "Peg",
+      "stars": ["Alp", "Bet", "Gam", "Eps", "Zet"],
+      "set": "original"
+    },
+    {
+      "name": "Andromeda",
+      "con": "And",
+      "stars": ["Alp", "Del", "Bet", "Gam-1"],
+      "set": "original"
+    },
+    {
+      "name": "Boötes",
+      "con": "Boo",
+      "stars": ["Alp", "Eps", "Del", "Bet", "Gam", "Rho", "Eta"],
+      "set": "original"
+    },
+    {
+      "name": "Corona Borealis",
+      "con": "CrB",
+      "stars": ["The", "Bet", "Alp", "Gam", "Del", "Eps", "Iot"],
+      "set": "original"
+    },
+    {
+      "name": "Canis Major",
+      "con": "CMa",
+      "stars": ["Alp", "Bet", "Del", "Eps", "Eta"],
+      "set": "original"
+    },
+    {
+      "name": "Canis Minor",
+      "con": "CMi",
+      "stars": ["Alp", "Bet"],
+      "set": "original"
+    },
+    {
+      "name": "Scorpius",
+      "con": "Sco",
+      "stars": [
+        "Alp",
+        "Bet-1",
+        "Del",
+        "Pi",
+        "Sig",
+        "Tau",
+        "Eps",
+        "Mu-1",
+        "Zet-2",
+        "Eta",
+        "The",
+        "Iot-1",
+        "Kap",
+        "Lam",
+        "Ups"
+      ],
+      "set": "original"
+    },
+    {
+      "name": "Sagittarius",
+      "con": "Sgr",
+      "stars": ["Gam-2", "Del", "Eps", "Lam", "Phi", "Sig", "Tau", "Zet"],
+      "set": "original"
+    },
+    {
+      "name": "Draco",
+      "con": "Dra",
+      "stars": ["Lam", "Kap", "Alp", "Iot", "The", "Eta", "Zet", "Chi", "Del", "Eps", "Xi", "Nu-1", "Bet", "Gam"],
+      "set": "added"
+    },
+    {
+      "name": "Hercules",
+      "con": "Her",
+      "stars": [
+        "Alp-1",
+        "Bet",
+        "Gam",
+        "Del",
+        "Eps",
+        "Zet",
+        "Eta",
+        "Pi",
+        "Lam",
+        "Mu",
+        "Iot",
+        "The",
+        "Tau",
+        "Sig",
+        "Phi"
+      ],
+      "set": "added"
+    },
+    {
+      "name": "Crux",
+      "con": "Cru",
+      "stars": ["Alp-1", "Bet", "Gam", "Del", "Eps"],
+      "set": "added"
+    },
+    {
+      "name": "Centaurus",
+      "con": "Cen",
+      "stars": ["Alp-1", "Bet", "Gam", "Del", "Eps", "Zet", "Eta", "The", "Iot", "Kap", "Lam", "Mu", "Nu"],
+      "set": "added"
+    },
+    {
+      "name": "Carina",
+      "con": "Car",
+      "stars": ["Alp", "Bet", "Eps", "Iot", "The", "Ups", "Ome", "Chi"],
+      "set": "added"
+    },
+    {
+      "name": "Vela",
+      "con": "Vel",
+      "stars": ["Gam-2", "Del", "Kap", "Lam", "Mu", "Psi", "Phi", "Omi"],
+      "set": "added"
+    },
+    {
+      "name": "Triangulum Australe",
+      "con": "TrA",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps"],
+      "set": "added"
+    },
+    {
+      "name": "Lupus",
+      "con": "Lup",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Zet", "Eta", "Phi-1"],
+      "set": "added"
+    },
+    {
+      "name": "Ara",
+      "con": "Ara",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps-1", "Zet", "Eta", "The"],
+      "set": "added"
+    },
+    {
+      "name": "Pavo",
+      "con": "Pav",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Zet", "Eta", "Pi", "Lam", "Kap", "Xi"],
+      "set": "added"
+    },
+    {
+      "name": "Grus",
+      "con": "Gru",
+      "stars": ["Alp", "Bet", "Gam", "Del-1", "Eps", "Zet", "Eta", "Iot", "The", "Mu-1", "Lam"],
+      "set": "added"
+    },
+    {
+      "name": "Tucana",
+      "con": "Tuc",
+      "stars": ["Alp", "Bet-1", "Gam", "Del", "Eps", "Zet"],
+      "set": "added"
+    },
+    {
+      "name": "Phoenix",
+      "con": "Phe",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Zet", "Kap"],
+      "set": "added"
+    },
+    {
+      "name": "Eridanus",
+      "con": "Eri",
+      "stars": ["Alp", "Chi", "Phi", "Kap", "Iot", "The-1", "Ups-2", "Ups-4"],
+      "set": "added"
+    },
+    {
+      "name": "Musca",
+      "con": "Mus",
+      "stars": ["Alp", "Bet", "Gam", "Del", "Eps", "Lam", "Mu"],
+      "set": "added"
+    }
+  ],
+  "presets": {
+    "north": [
+      "Ursa Major",
+      "Ursa Minor",
+      "Cassiopeia",
+      "Cepheus",
+      "Draco",
+      "Cygnus",
+      "Lyra",
+      "Aquila",
+      "Perseus",
+      "Andromeda",
+      "Pegasus",
+      "Auriga",
+      "Gemini",
+      "Taurus",
+      "Leo",
+      "Boötes",
+      "Corona Borealis",
+      "Hercules",
+      "Orion"
+    ],
+    "south": [
+      "Crux",
+      "Centaurus",
+      "Carina",
+      "Vela",
+      "Scorpius",
+      "Sagittarius",
+      "Triangulum Australe",
+      "Lupus",
+      "Ara",
+      "Pavo",
+      "Grus",
+      "Tucana",
+      "Phoenix",
+      "Eridanus",
+      "Musca",
+      "Orion"
+    ]
+  }
+}

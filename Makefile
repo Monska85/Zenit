@@ -11,6 +11,7 @@ JOBS ?= 4
 NICE ?= 10
 ARGS ?=
 VERSION ?=
+FOLDER ?=
 SITE_URL ?=
 SIM := .pio/build/native/program
 
@@ -24,7 +25,7 @@ endif
 UPLOAD_PORT := $(if $(PORT),--upload-port $(PORT),)
 MONITOR_PORT := $(if $(PORT),--port $(PORT),)
 
-.PHONY: help build build-update-test update-server upload web-image upload-web monitor flash sim-build sim sim-live serve cli test tools-test notices release-assets format format-check check clean web-install web-dev web-format web-test web-build web-size web-e2e web-screenshots web-screenshots-update web-check
+.PHONY: help build build-update-test update-server upload web-image upload-web monitor flash sim-build sim sim-live serve cli test tools-test notices release-assets format format-check check clean web-install web-dev web-format web-test web-build web-size web-e2e web-screenshots web-screenshots-update web-check dome-stars dome-ephemeris dome-delta-t dome-acceptance
 
 help: ## List the targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 16
@@ -130,7 +131,20 @@ web-screenshots: web-build ## Compare the reference screenshots, drawn inside th
 web-screenshots-update: web-build ## Draw the reference screenshots again, inside the Playwright container (needs Docker)
 	ZENIT_JOBS=$(JOBS) nice -n $(NICE) web/scripts/run-screenshots.sh update
 
-web-check: web-test web-size web-e2e web-screenshots ## The whole web gate: checks, build, size budget, end-to-end tests and screenshots
+web-check: web-test web-size web-image web-e2e web-screenshots ## The whole web gate: checks, build, size budget, the board's web image, end-to-end tests and screenshots
+
+dome-stars: ## Make the star dome generator's star file from HYG 4.0 (downloads it, or ARGS="--source hygdata_v40.csv.gz")
+	$(PYTHON) tools/dome_stars.py write $(ARGS)
+
+dome-ephemeris: ## Make the star dome generator's planet ephemeris from JPL DE421 (needs numpy and jplephem; ARGS="--source de421.bsp")
+	$(PYTHON) tools/dome_ephemeris.py write $(ARGS)
+
+dome-delta-t: ## Make the star dome generator's Delta T table from skyfield 1.55 (needs skyfield 1.55)
+	$(PYTHON) tools/dome_delta_t.py write
+
+dome-acceptance: web/node_modules ## Compare the star dome generator with reference domes kept outside the repository (FOLDER=path)
+	@test -n "$(FOLDER)" || { echo "FOLDER=path is needed"; exit 2; }
+	cd web && DOME_CASES='$(FOLDER)' nice -n $(NICE) npx vitest run --silent=false test/dome/holes-acceptance.test.ts test/dome/shape-acceptance.test.ts
 
 clean: ## Remove build outputs and simulator output
 	pio run -t clean -e native -e native_test -e $(BOARD) -e esp32c3_test_http

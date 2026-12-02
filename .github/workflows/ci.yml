@@ -161,8 +161,9 @@ jobs:
       - name: Install the browser
         run: cd web && npx playwright install --with-deps chromium
 
-      # One make run, so the app is built once: type check, lint, formatting, unit and conformance tests, the build and
-      # its size budget, the end-to-end tests and layout checks against the simulator, and the reference screenshots
+      # One make run, so the app is built once: type check, lint, formatting, unit and conformance tests, the build, its
+      # size budget, the board's web image, the end-to-end tests and layout checks against the simulator, and the
+      # reference screenshots
       - name: The whole web gate
         run: make web-check
 

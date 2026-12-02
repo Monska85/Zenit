@@ -2,7 +2,7 @@
 
 Date: 2026-11-28
 
-Status: accepted; amends the language of the UI in [ADR 0003](0003-web-app.md)
+Status: accepted; amends the language of the UI in [ADR 0003](0003-web-app.md); decision 2 amended 2026-12-01 with a namespace `dome`, loaded only by the star dome generator's page ([ADR 0008](0008-dome-generator.md))
 
 ## Context
 

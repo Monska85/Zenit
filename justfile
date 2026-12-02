@@ -154,8 +154,24 @@ web-screenshots: web-build
 web-screenshots-update: web-build
     ZENIT_JOBS={{jobs}} nice -n {{nice}} web/scripts/run-screenshots.sh update
 
-# The whole web gate: checks, build, size budget, end-to-end tests and screenshots
-web-check: web-test web-size web-e2e web-screenshots
+# The whole web gate: checks, build, size budget, the board's web image, end-to-end tests and screenshots
+web-check: web-test web-size web-image web-e2e web-screenshots
+
+# Make the star dome generator's star file from HYG 4.0 (downloads it, or ARGS: --source hygdata_v40.csv.gz)
+dome-stars *args:
+    {{python}} tools/dome_stars.py write {{args}}
+
+# Make the star dome generator's planet ephemeris from JPL DE421 (needs numpy and jplephem; ARGS: --source de421.bsp)
+dome-ephemeris *args:
+    {{python}} tools/dome_ephemeris.py write {{args}}
+
+# Make the star dome generator's Delta T table from skyfield 1.55 (needs skyfield 1.55)
+dome-delta-t:
+    {{python}} tools/dome_delta_t.py write
+
+# Compare the star dome generator with reference domes kept outside the repository (FOLDER of case folders)
+dome-acceptance folder: node-modules
+    cd web && DOME_CASES='{{folder}}' nice -n {{nice}} npx vitest run --silent=false test/dome/holes-acceptance.test.ts test/dome/shape-acceptance.test.ts
 
 # Remove build outputs and simulator output
 clean:

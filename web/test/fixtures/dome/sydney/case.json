@@ -1,0 +1,111 @@
+{
+  "kind": "date",
+  "text": "30/12/2030",
+  "local_time": "2030-12-30T21:00:00+11:00",
+  "utc": "2030-12-30T10:00:00+00:00",
+  "time_zone": "Australia/Sydney",
+  "latitude": -33.86785,
+  "longitude": 151.20732,
+  "parameters": {
+    "time": "21:00",
+    "moon": true,
+    "true_sky": false,
+    "mag_limit": 5.0,
+    "figure_factor": 1.25,
+    "bright_mag": 0.0,
+    "gamma": 1.0,
+    "min_elevation": 20.0,
+    "d_min_sphere": 1.0,
+    "d_min_cone": 1.8,
+    "d_max_sphere": 3.0,
+    "d_max_cone": 3.0,
+    "d_planet": 3.2,
+    "d_moon": 3.0,
+    "min_wall": 1.0,
+    "planets": true,
+    "figures": "full"
+  },
+  "planets_computed": [
+    {
+      "name": "Mercury",
+      "alt_deg": -25.91,
+      "az_deg": 217.85,
+      "mag": -0.07
+    },
+    {
+      "name": "Venus",
+      "alt_deg": 3.13,
+      "az_deg": 245.14,
+      "mag": -3.9
+    },
+    {
+      "name": "Mars",
+      "alt_deg": -45.34,
+      "az_deg": 151.99,
+      "mag": 1.14
+    },
+    {
+      "name": "Jupiter",
+      "alt_deg": -25.53,
+      "az_deg": 214.77,
+      "mag": -1.78
+    },
+    {
+      "name": "Saturn",
+      "alt_deg": 33.57,
+      "az_deg": 24.36,
+      "mag": -0.22
+    },
+    {
+      "name": "Uranus",
+      "alt_deg": 21.89,
+      "az_deg": 38.72,
+      "mag": 5.53
+    },
+    {
+      "name": "Neptune",
+      "alt_deg": 43.86,
+      "az_deg": 316.55,
+      "mag": 7.75
+    }
+  ],
+  "moon_computed": {
+    "alt_deg": 32.17,
+    "az_deg": 300.0
+  },
+  "text_font": "Liberation Sans",
+  "counts": {
+    "holes": 428,
+    "figure_stars": 67,
+    "figures": [
+      "Canis Major",
+      "Carina",
+      "Eridanus",
+      "Grus",
+      "Orion",
+      "Pavo",
+      "Pegasus",
+      "Perseus",
+      "Phoenix",
+      "Taurus",
+      "Tucana",
+      "Vela"
+    ],
+    "by_zone": {
+      "sphere": 277,
+      "cone": 151
+    },
+    "dropped": 109,
+    "above_max": [
+      "Ome For",
+      "Iot Eri",
+      "Bet For",
+      "Acamar"
+    ],
+    "stars": 426,
+    "planets": [
+      "Saturn"
+    ],
+    "moon": true
+  }
+}
