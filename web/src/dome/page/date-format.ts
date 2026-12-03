@@ -62,3 +62,19 @@ export function formatDate(d: LocalDate, format: DateFormat, browserLocale: stri
       return inWords(d, language);
   }
 }
+
+/** The formats the menu offers for these examples: a format that writes the same text as an earlier one is left out,
+ * so the browser's own format stays when it equals a fixed one ("04/07/2026" in Italian and British English). */
+export function menuFormats(examples: Record<DateFormat, string>): DateFormat[] {
+  const seen = new Set<string>();
+  return DATE_FORMATS.filter((f) => {
+    if (seen.has(examples[f])) return false;
+    seen.add(examples[f]);
+    return true;
+  });
+}
+
+/** The menu entry that shows a format: the first one that writes the same text. */
+export function menuFormat(examples: Record<DateFormat, string>, format: DateFormat): DateFormat {
+  return DATE_FORMATS.find((f) => examples[f] === examples[format]) ?? format;
+}

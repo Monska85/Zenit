@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/components/button";
 import { SelectField } from "../../ui/components/select";
 import { TEXT_LINE_WIDTH, TEXT_MAX_CHARACTERS, type TextProblem } from "../geometry/text";
-import { DATE_FORMATS, type DateFormat } from "../page/date-format";
+import { menuFormat, menuFormats, type DateFormat } from "../page/date-format";
 import { formatNumber } from "./i18n";
 
 /** The text engraved on the band: the field, the date format menu, the width used and the rule it breaks. */
@@ -94,8 +94,8 @@ export function TextField({
       {formats !== null && (
         <SelectField
           label={t("text.format")}
-          value={format}
-          options={DATE_FORMATS.map((f) => ({ value: f, label: formats[f] }))}
+          value={menuFormat(formats, format)}
+          options={menuFormats(formats).map((f) => ({ value: f, label: formats[f] }))}
           onChange={(v) => onFormat(v as DateFormat)}
         />
       )}
