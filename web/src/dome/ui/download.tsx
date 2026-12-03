@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { Download } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AlertDialog,
@@ -38,12 +38,15 @@ function save(bytes: Uint8Array, name: string): void {
 /** "Download the STL": the build in a worker, its progress, the Moon dialog and the failure message. */
 export function DownloadPanel({
   request,
+  reason,
   fileName,
   moonWarning,
   onChangeTime,
 }: {
   /** What to build, or null while the page cannot build yet (no sky, a text the font cannot engrave). */
   request: (() => BuildRequest) | null;
+  /** Why the page cannot build yet, said under the button while it is disabled. */
+  reason: string | null;
   fileName: string;
   /** The Moon warning sentence when the Moon is asked for but not on the dome. */
   moonWarning: string | null;
@@ -53,6 +56,8 @@ export function DownloadPanel({
   const builder = useRef<DomeBuilder | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [askMoon, setAskMoon] = useState(false);
+  const reasonId = useId();
+  const why = request === null ? reason : null;
 
   useEffect(() => {
     const b = new DomeBuilder(makeWorker);
@@ -90,11 +95,17 @@ export function DownloadPanel({
         onClick={() => (moonWarning !== null ? setAskMoon(true) : start())}
         disabled={request === null}
         aria-disabled={busy || undefined}
+        aria-describedby={why ? reasonId : undefined}
         data-testid="download"
       >
         <Download aria-hidden className="size-5" />
         {t("download.button")}
       </Button>
+      {why && (
+        <p id={reasonId} className="text-sm font-medium" data-testid="download-reason">
+          {why}
+        </p>
+      )}
       <p
         role="status"
         className="text-sm"

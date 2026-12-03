@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { MapPin } from "lucide-react";
+import { EyeOff, MapPin } from "lucide-react";
 import { lazy, Suspense, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/components/button";
@@ -63,6 +63,8 @@ export function PlaceField({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [showMap, setShowMap] = useState(false);
+  // After "Hide the map" the focus goes back to "Show on a map", which takes the hidden map's place
+  const mapClosed = useRef(false);
   const [changeZone, setChangeZone] = useState(false);
   // What the person is typing in the coordinate fields, for the place it was typed over; another place shows its own
   const [draft, setDraft] = useState<{ lat: string; lon: string; error: boolean; over: Place | null } | null>(null);
@@ -196,22 +198,50 @@ export function PlaceField({
       <div>
         {!showMap ? (
           <>
-            <Button variant="outline" onClick={() => setShowMap(true)} data-testid="show-map">
+            <Button
+              variant="outline"
+              onClick={() => setShowMap(true)}
+              data-testid="show-map"
+              ref={(element) => {
+                if (element && mapClosed.current) {
+                  mapClosed.current = false;
+                  element.focus();
+                }
+              }}
+            >
               <MapPin aria-hidden className="size-5" />
               {t("place.showMap")}
             </Button>
             <p className="mt-1 text-sm text-muted-foreground">{t("place.mapNote")}</p>
           </>
         ) : (
-          <Suspense fallback={<p className="text-sm text-muted-foreground">{t("place.mapLoading")}</p>}>
-            <MapView
-              point={place ? [place.latitude, place.longitude] : null}
-              onPick={(a, b) => {
-                setQuery("");
-                pickPoint(Math.round(a * 10_000) / 10_000, Math.round(b * 10_000) / 10_000);
-              }}
-            />
-          </Suspense>
+          <>
+            <Suspense fallback={<p className="text-sm text-muted-foreground">{t("place.mapLoading")}</p>}>
+              <MapView
+                point={place ? [place.latitude, place.longitude] : null}
+                onPick={(a, b) => {
+                  setQuery("");
+                  pickPoint(Math.round(a * 10_000) / 10_000, Math.round(b * 10_000) / 10_000);
+                }}
+              />
+            </Suspense>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
+              <p className="min-w-0 flex-1 text-sm text-muted-foreground" data-testid="map-hint">
+                {t(place ? "place.mapHint" : "place.mapHintEmpty")}
+              </p>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  mapClosed.current = true;
+                  setShowMap(false);
+                }}
+                data-testid="hide-map"
+              >
+                <EyeOff aria-hidden className="size-5" />
+                {t("place.hideMap")}
+              </Button>
+            </div>
+          </>
         )}
       </div>
 
@@ -266,19 +296,21 @@ export function PlaceField({
               {t("place.zoneFailed")}
             </p>
           ) : (
-            <p data-testid="zone">
-              {t("place.zone", {
-                zone: offset === null ? place.zone : `${place.zone}, ${offsetLabel(offset)}`,
-              })}{" "}
-              <button
-                type="button"
-                className="inline-flex min-h-11 items-center px-1 font-medium text-primary underline"
+            <div className="flex items-center justify-between gap-2">
+              <p className="min-w-0 break-words" data-testid="zone">
+                {t("place.zone", {
+                  zone: offset === null ? place.zone : `${place.zone}, ${offsetLabel(offset)}`,
+                })}
+              </p>
+              <Button
+                variant="outline"
+                className="shrink-0"
                 aria-expanded={changeZone}
                 onClick={() => setChangeZone((v) => !v)}
               >
                 {t("place.changeZone")}
-              </button>
-            </p>
+              </Button>
+            </div>
           )}
           {(changeZone || (place.zone === null && !place.looking)) && (
             <SelectField
