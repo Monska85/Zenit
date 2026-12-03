@@ -61,11 +61,11 @@ budget("initial JavaScript of the web app", initialFiles("index.html"), BUDGET_K
 const domeInitial = initialFiles("dome/index.html");
 budget("initial JavaScript of the star dome generator", domeInitial, BUDGET_KB);
 
-// Loaded on demand to draw a sky and build one dome: every generator file but the entry's, the map and other
-// languages' catalogs
+// Loaded on demand to draw a sky and build one dome: every file of the generator's own build but the entry's, the map
+// and other languages' catalogs
 const domeFiles = readdirSync(join(dist, "dome", "assets")).map((name) => `dome/assets/${name}`);
 const onDemand = domeFiles.filter(
-  (file) => !domeInitial.includes(file) && !/\/(map-view|dome-locale-)[^/]*$/.test(file) && !file.endsWith(".css"),
+  (file) => !domeInitial.includes(file) && !/\/(map-view|locale-)[^/]*$/.test(file) && !file.endsWith(".css"),
 );
 budget("the star dome generator on demand for one dome", onDemand, DOME_ON_DEMAND_KB);
 const cities = domeFiles.filter((file) => /\/cities-[^/]*\.json$/.test(file));
