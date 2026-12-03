@@ -3,9 +3,9 @@
 """The city file of the star dome generator (docs/web/dome-generator-v1.md#city-file).
 
     tools/dome_cities.py write [--source FOLDER] [--date YYYY-MM-DD]
-        Make web/src/dome/data/cities.json from GeoNames: cities15000.zip, admin1CodesASCII.txt and
+        Make web/src/dome/data/cities.json from GeoNames: cities5000.zip, admin1CodesASCII.txt and
         alternateNamesV2.zip. Without --source the three files are downloaded into a temporary folder and removed
-        afterwards. The header records the download date (with --source, --date or the day cities15000.zip was last
+        afterwards. The header records the download date (with --source, --date or the day cities5000.zip was last
         changed, UTC) and the SHA-256 of each file. Prints what changed against the committed file, by GeoNames id.
 
     tools/dome_cities.py check --source FOLDER --date YYYY-MM-DD
@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "src" / "dome" / "data" / "cities.json"
 
 BASE = "https://download.geonames.org/export/dump/"
-CITIES = "cities15000.zip"
+CITIES = "cities5000.zip"
 REGIONS = "admin1CodesASCII.txt"
 NAMES = "alternateNamesV2.zip"
 FILES = [CITIES, REGIONS, NAMES]
@@ -64,20 +64,20 @@ def coordinate(text, field, place):
 
 
 def read_cities(data):
-    """The places of cities15000.txt by GeoNames id."""
+    """The places of cities5000.txt by GeoNames id."""
     places = {}
-    for number, line in enumerate(member(data, "cities15000.txt"), 1):
+    for number, line in enumerate(member(data, "cities5000.txt"), 1):
         line = line.rstrip("\r\n")
         if not line:
             continue
         f = line.split("\t")
         if len(f) < 19:
-            raise CityError(f"cities15000.txt line {number} has {len(f)} fields, not 19")
+            raise CityError(f"cities5000.txt line {number} has {len(f)} fields, not 19")
         try:
             place = int(f[0])
             population = int(f[14] or 0)
         except ValueError as error:
-            raise CityError(f"cities15000.txt line {number}: the id or the population is not a number") from error
+            raise CityError(f"cities5000.txt line {number}: the id or the population is not a number") from error
         if not f[1] or not f[8] or not f[17]:
             raise CityError(f"place {place}: no name, country or time zone")
         places[place] = {
@@ -91,7 +91,7 @@ def read_cities(data):
             "population": population,
         }
     if not places:
-        raise CityError("cities15000.txt has no place")
+        raise CityError("cities5000.txt has no place")
     return places
 
 
@@ -162,7 +162,7 @@ def render(sources, date):
         "downloaded": date,
         "sha256": {name: hashlib.sha256(sources[name]).hexdigest() for name in FILES},
         "license": "CC BY 4.0",
-        "comment": "Made by tools/dome_cities.py; do not edit. Places of more than 15,000 people, with their English "
+        "comment": "Made by tools/dome_cities.py; do not edit. Places of more than 5,000 people, with their English "
         "and Italian names and the population to 2 significant figures.",
         "format": 1,
     }

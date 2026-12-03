@@ -99,6 +99,31 @@ test("the map loads only after its button, and its tiles never reach OpenStreetM
   await page.getByTestId("show-map").click();
   await expect(page.getByTestId("map")).toBeVisible();
   await expect.poll(() => tiles.length).toBeGreaterThan(0);
+  await expect(page.getByTestId("map-hint")).toHaveText("Click the map or drag the marker to move the point.");
+  // The tiles are drawn: loaded, full size, not transparent, and inside the map's box
+  await expect
+    .poll(() =>
+      page.getByTestId("map").evaluate((box) => {
+        const b = box.getBoundingClientRect();
+        return [...box.querySelectorAll<HTMLImageElement>("img.leaflet-tile")].filter((tile) => {
+          const r = tile.getBoundingClientRect();
+          return (
+            tile.complete &&
+            tile.naturalWidth > 0 &&
+            r.width === 256 &&
+            r.height === 256 &&
+            getComputedStyle(tile).opacity === "1" &&
+            getComputedStyle(tile).visibility === "visible" &&
+            r.right > b.left &&
+            r.left < b.right &&
+            r.bottom > b.top &&
+            r.top < b.bottom
+          );
+        }).length;
+      }),
+    )
+    .toBeGreaterThan(0);
+  expect(await page.getByTestId("map").evaluate((box) => box.getBoundingClientRect().height)).toBeGreaterThan(200);
   await expect(page.getByTestId("map").getByRole("link", { name: "OpenStreetMap" })).toHaveAttribute(
     "href",
     "https://www.openstreetmap.org/copyright",
@@ -107,6 +132,21 @@ test("the map loads only after its button, and its tiles never reach OpenStreetM
   await page.getByRole("button", { name: /The chosen place/ }).focus();
   await page.keyboard.press("ArrowUp");
   await expect(page.getByTestId("latitude")).not.toHaveValue("41.9000");
+  // "Hide the map" closes it and gives the focus back to the button that opens it
+  await page.getByRole("button", { name: "Hide the map" }).click();
+  await expect(page.getByTestId("map")).toBeHidden();
+  await expect(page.getByTestId("show-map")).toBeFocused();
+});
+
+test("the map opened with no place asks for a click to choose the point", async ({ page }) => {
+  const { tiles } = await open(page);
+  await page.getByTestId("show-map").click();
+  await expect(page.getByTestId("map-hint")).toHaveText("Click the map to choose the point.");
+  await expect.poll(() => tiles.length).toBeGreaterThan(0);
+  const box = (await page.getByTestId("map").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByTestId("latitude")).not.toHaveValue("");
+  await expect(page.getByTestId("map-hint")).toHaveText("Click the map or drag the marker to move the point.");
 });
 
 test("the Moon warning, and its dialog before the download", async ({ page }) => {
@@ -233,7 +273,7 @@ test("the keyboard reaches every control, and the menu changes the theme", async
     "Longitude",
     "Change",
     "Date",
-    "Time (local time of the place)",
+    "Local time",
     "Text on the dome",
     "Date format",
     "Planets",
@@ -508,4 +548,140 @@ test("a sky that cannot be drawn says so and builds nothing", async ({ page }) =
   await expect(page.getByText("The sky could not be drawn. Reload the page to try again.")).toBeVisible();
   await expect(page.getByTestId("preview")).toHaveAttribute("data-holes", "");
   await expect(page.getByTestId("download")).toBeDisabled();
+});
+
+test("the Advanced fold has a chevron that turns, and opens with the keyboard", async ({ page }) => {
+  await open(page);
+  const fold = page.getByTestId("advanced");
+  const chevron = fold.locator("summary svg");
+  await expect(chevron).toBeVisible();
+  const turn = () => chevron.evaluate((icon) => getComputedStyle(icon).rotate + " " + getComputedStyle(icon).transform);
+  const closed = await turn();
+  await fold.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(fold).toHaveAttribute("open", "");
+  await expect(page.getByRole("switch", { name: "Highlight the constellations" })).toBeVisible();
+  await expect.poll(turn).not.toBe(closed);
+  await page.keyboard.press("Enter");
+  await expect(fold).not.toHaveAttribute("open", "");
+});
+
+test("the time has a short label and the place's zone under it, level with the date", async ({ page }) => {
+  await open(page);
+  await expect(page.getByLabel("Local time")).toBeVisible();
+  await expect(page.getByTestId("time-zone")).toHaveText("In the time zone of the place.");
+  await setPoint(page, "41.9000", "12.5000");
+  await expect(page.getByTestId("time-zone")).toHaveText("In the place's time zone, Europe/Rome.");
+  await expect(page.getByLabel("Local time")).toHaveAccessibleDescription("In the place's time zone, Europe/Rome.");
+  const date = (await page.getByTestId("date").boundingBox())!;
+  const time = (await page.getByTestId("time").boundingBox())!;
+  expect(time.y).toBe(date.y);
+  expect(time.x).toBeGreaterThan(date.x + date.width);
+});
+
+test("a download that cannot start says why under its button", async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId("download")).toBeDisabled();
+  await expect(page.getByTestId("download-reason")).toHaveText("Choose a place first.");
+  await expect(page.getByTestId("download")).toHaveAccessibleDescription("Choose a place first.");
+  await setPoint(page, "41.9000", "12.5000");
+  await expect(page.getByTestId("download")).toBeEnabled();
+  await expect(page.getByTestId("download-reason")).toBeHidden();
+  await page.getByTestId("text").fill("★");
+  await expect(page.getByTestId("download-reason")).toHaveText("Change the text first: the note under it says why.");
+});
+
+const CARDS = [
+  ["What sky", (page: Page) => page.getByText("What sky", { exact: true })],
+  ["Place", (page: Page) => page.getByRole("heading", { name: "Place" })],
+  ["Date and time", (page: Page) => page.getByRole("heading", { name: "Date and time" })],
+  ["Preview", (page: Page) => page.getByRole("heading", { name: "Preview" })],
+  ["Text", (page: Page) => page.getByRole("heading", { name: "Text", exact: true })],
+  ["Planets and Moon", (page: Page) => page.getByRole("heading", { name: "Planets and Moon" })],
+  ["Advanced", (page: Page) => page.getByTestId("advanced")],
+  ["Download", (page: Page) => page.getByRole("heading", { name: "Download", exact: true })],
+] as const;
+
+test("on a phone the cards follow the work: sky, place, time, preview, text, planets, advanced, download", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const tops: number[] = [];
+  for (const [, find] of CARDS) tops.push((await find(page).boundingBox())!.y);
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  // The zone and its "Change" button share a line
+  await setPoint(page, "-34.6037", "-58.3816");
+  await expect(page.getByTestId("zone")).toContainText("America/Argentina/Buenos_Aires");
+  const zone = (await page.getByTestId("zone").boundingBox())!;
+  const change = (await page.getByRole("button", { name: "Change" }).boundingBox())!;
+  expect(change.x).toBeGreaterThan(zone.x + zone.width - 1);
+  expect(change.y).toBeLessThan(zone.y + zone.height);
+  expect(change.y + change.height).toBeGreaterThan(zone.y);
+});
+
+test("on a wide screen the preview and the download sit right of the inputs", async ({ page }) => {
+  await open(page);
+  const place = (await page.getByRole("heading", { name: "Place" }).boundingBox())!;
+  const preview = (await page.getByRole("heading", { name: "Preview" }).boundingBox())!;
+  const download = (await page.getByRole("heading", { name: "Download", exact: true }).boundingBox())!;
+  expect(preview.x).toBeGreaterThan(place.x + place.width);
+  expect(download.x).toBe(preview.x);
+  expect(download.y).toBeGreaterThan(preview.y);
+});
+
+test("the empty preview says why in its middle, and a sky has a short summary and its counts in a fold", async ({
+  page,
+}) => {
+  await open(page);
+  const square = (await page.getByTestId("preview").boundingBox())!;
+  const words = (await page
+    .getByTestId("preview-placeholder")
+    .getByText("Choose a place to see its sky.")
+    .boundingBox())!;
+  expect(Math.abs(words.y + words.height / 2 - (square.y + square.height / 2))).toBeLessThan(2);
+  expect(Math.abs(words.x + words.width / 2 - (square.x + square.width / 2))).toBeLessThan(2);
+  await expect(
+    page.getByText("The sky as the ceiling shows it, seen from below looking up: so east is on the left."),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "Northern sky" }).check({ force: true });
+  await expect(page.getByTestId("preview-placeholder")).toBeHidden();
+  const counts = page.getByTestId("counts");
+  await expect(counts.locator("p").first()).toHaveText(/^\d+ holes · \d+ constellations$/);
+  const details = page.getByTestId("counts-details");
+  await expect(details.getByText(/stars, \d+ in the constellations/)).toBeHidden();
+  await details.locator("summary").click();
+  await expect(details.getByText(/stars, \d+ in the constellations/)).toBeVisible();
+  await expect(details.getByText(/^Constellations: Orion/)).toBeVisible();
+});
+
+test("the summary line names the planets and the Moon, and leaves them out when they are off", async ({ page }) => {
+  await open(page);
+  // The sydney case: its reference dome has Saturn and the Moon
+  await setPoint(page, "-33.8679", "151.2073");
+  await page.getByTestId("date").fill("2030-12-30");
+  await page.getByRole("switch", { name: "Moon" }).check();
+  const line = page.getByTestId("counts").locator("p").first();
+  await expect(line).toHaveText(/^\d+ holes · \d+ constellations · Saturn and the Moon$/, { timeout: 20_000 });
+  await page.getByRole("switch", { name: "Planets" }).uncheck();
+  await expect(line).toHaveText(/^\d+ holes · \d+ constellations · the Moon$/, { timeout: 20_000 });
+  await page.getByRole("switch", { name: "Moon" }).uncheck();
+  await expect(line).toHaveText(/^\d+ holes · \d+ constellations$/, { timeout: 20_000 });
+  // With no constellation highlighted, the line does not count them
+  await page.getByText("Advanced").click();
+  await page.getByRole("switch", { name: "Highlight the constellations" }).uncheck();
+  await expect(line).toHaveText(/^\d+ holes$/, { timeout: 20_000 });
+});
+
+test("the privacy note keeps the map sentence in sight, and the footer opens the folded sources", async ({ page }) => {
+  await open(page);
+  await expect(page.getByText(/^The map is the one exception/)).toBeVisible();
+  await expect(page.getByText("No analytics, no fonts and no scripts from other sites.")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Sources", level: 2 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Stars: HYG database/ })).toBeHidden();
+  await page.getByRole("contentinfo").getByRole("button", { name: "Sources" }).click();
+  await expect(page.getByRole("link", { name: /^Stars: HYG database/ })).toBeVisible();
+  await expect(page.locator("#sources")).toBeFocused();
+  await page.getByRole("contentinfo").getByRole("button", { name: "Privacy" }).click();
+  await expect(page.getByText("No analytics, no fonts and no scripts from other sites.")).toBeVisible();
 });

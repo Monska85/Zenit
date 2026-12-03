@@ -15,7 +15,7 @@ import { gzipSync } from "node:zlib";
 const BUDGET_KB = 150;
 // The star dome generator's budgets (docs/web/dome-generator-v1.md#size-budget)
 const DOME_ON_DEMAND_KB = 3000;
-const CITIES_KB = 600;
+const CITIES_KB = 1000;
 const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const gz = (file) => gzipSync(readFileSync(join(dist, file)), { level: 9 }).length;
 

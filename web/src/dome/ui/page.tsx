@@ -29,6 +29,7 @@ import {
 } from "../page/local-time";
 import type { SkyInput, SkyResult } from "../page/sky";
 import { DownloadPanel } from "./download";
+import { Fold } from "./fold";
 import { formatNumber } from "./i18n";
 import { DomeMenu } from "./menu";
 import { PlaceField, type Place } from "./place";
@@ -37,6 +38,18 @@ import { PrivacyNote, Sources } from "./privacy";
 import { TextField } from "./text-field";
 
 type Sky = "date" | Hemisphere;
+
+type Waiting = "failed" | "noPlace" | "looking" | "noZone" | "badDate" | "drawing";
+
+/** What the preview says for each reason it has no sky to draw. */
+const PLACEHOLDERS = {
+  failed: "preview.failed",
+  noPlace: "preview.noPlace",
+  looking: "preview.loading",
+  noZone: "preview.noZone",
+  badDate: "preview.badDate",
+  drawing: "preview.loading",
+} as const;
 
 const FAINTEST = { min: 3.0, max: 6.0, step: 0.1, withFigures: 5.0, without: 5.5 };
 
@@ -167,18 +180,30 @@ export function DomePage() {
       })
     : null;
 
-  /** What the preview says instead of a sky, the first reason that applies; null when it draws one. */
-  const previewPlaceholder = (): string | null => {
-    if (failedInput !== null && failedInput === skyInput) return t("preview.failed");
+  /** Why there is no sky to draw yet, the first reason that applies; null when there is one. */
+  const waiting = ((): Waiting | null => {
+    if (failedInput !== null && failedInput === skyInput) return "failed";
     if (!preset) {
-      if (place === null) return t("preview.noPlace");
-      if (place.looking) return t("preview.loading");
-      if (place.zone === null) return t("preview.noZone");
-      if (date === null || time === null) return t("preview.badDate");
+      if (place === null) return "noPlace";
+      if (place.looking) return "looking";
+      if (place.zone === null) return "noZone";
+      if (date === null || time === null) return "badDate";
     }
-    return drawn === null ? t("preview.loading") : null;
-  };
-  const placeholder = previewPlaceholder();
+    return drawn === null ? "drawing" : null;
+  })();
+  const placeholder = waiting === null ? null : t(PLACEHOLDERS[waiting]);
+  // Why "Download the STL" cannot be pressed, said under it
+  const downloadReason = canBuild
+    ? null
+    : waiting !== null
+      ? t(`download.why.${waiting}`)
+      : fontFailed
+        ? t("download.why.fontFailed")
+        : font === null
+          ? t("download.why.font")
+          : checked?.problem
+            ? t("download.why.text")
+            : t("download.why.drawing");
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-4 px-4 pt-3 pb-8">
@@ -193,9 +218,12 @@ export function DomePage() {
       <main className="flex flex-col gap-4">
         <h1 className="text-2xl font-semibold">{t("heading")}</h1>
         <p className="text-base">{t("intro")}</p>
-        <div className="grid items-start gap-4 md:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-4">
-            <Card>
+        {/* One column on a phone, in the order of the work (the sky, the place, the time, the preview, the text, the
+            planets, the advanced settings, the download); two on a wide screen, with the preview and the download
+            sticky on the right. Each column is "contents" on a phone, so its cards take their place by order. */}
+        <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start">
+          <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4">
+            <Card className="order-1">
               <ChoiceGroup
                 legend={t("sky.legend")}
                 groupName="sky"
@@ -212,15 +240,15 @@ export function DomePage() {
               />
             </Card>
             {!preset && (
-              <Card aria-labelledby="place-title">
+              <Card aria-labelledby="place-title" className="order-2">
                 <CardTitle id="place-title">{t("place.title")}</CardTitle>
                 <PlaceField place={place} offset={instant?.offset ?? null} onPlace={setPlace} />
               </Card>
             )}
             {!preset && (
-              <Card aria-labelledby="when-title">
+              <Card aria-labelledby="when-title" className="order-3">
                 <CardTitle id="when-title">{t("time.title")}</CardTitle>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid items-start gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor={dateId} className="mb-1 block text-base font-medium">
                       {t("time.date")}
@@ -246,9 +274,13 @@ export function DomePage() {
                       type="time"
                       value={timeText}
                       onChange={(event) => setTimeText(event.target.value)}
+                      aria-describedby={`${timeId}-zone`}
                       className={field}
                       data-testid="time"
                     />
+                    <p id={`${timeId}-zone`} className="mt-1 text-sm text-muted-foreground" data-testid="time-zone">
+                      {place?.zone ? t("time.zoneHint", { zone: place.zone }) : t("time.zoneHintNone")}
+                    </p>
                   </div>
                 </div>
                 {date === null && (
@@ -259,7 +291,7 @@ export function DomePage() {
                 {transitionNote && <p className="mt-2 text-sm">{transitionNote}</p>}
               </Card>
             )}
-            <Card aria-labelledby="text-title">
+            <Card aria-labelledby="text-title" className="order-5">
               <CardTitle id="text-title">{t("text.title")}</CardTitle>
               <TextField
                 value={text}
@@ -279,7 +311,7 @@ export function DomePage() {
               />
             </Card>
             {!preset && (
-              <Card aria-labelledby="bodies-title">
+              <Card aria-labelledby="bodies-title" className="order-6">
                 <CardTitle id="bodies-title">{t("bodies.title")}</CardTitle>
                 <SwitchField label={t("bodies.planets")} checked={planets} onChange={setPlanets} />
                 <SwitchField label={t("bodies.moon")} checked={moon} onChange={setMoon} />
@@ -291,11 +323,8 @@ export function DomePage() {
               </Card>
             )}
             {!preset && (
-              <Card>
-                <details>
-                  <summary className="flex min-h-11 cursor-pointer items-center text-lg font-semibold">
-                    {t("advanced.title")}
-                  </summary>
+              <Card className="order-7">
+                <Fold summary={t("advanced.title")} summaryClassName="text-lg font-semibold" testId="advanced">
                   <div className="mt-2 flex flex-col gap-3">
                     <div>
                       <p className="text-base font-medium">{t("advanced.faintest")}</p>
@@ -316,12 +345,12 @@ export function DomePage() {
                     </div>
                     <SwitchField label={t("advanced.highlight")} checked={highlight} onChange={setHighlight} />
                   </div>
-                </details>
+                </Fold>
               </Card>
             )}
           </div>
-          <div className="flex min-w-0 flex-col gap-4 md:sticky md:top-3">
-            <Card aria-labelledby="preview-title">
+          <div className="contents md:sticky md:top-3 md:flex md:min-w-0 md:flex-col md:gap-4">
+            <Card aria-labelledby="preview-title" className="order-4">
               <CardTitle id="preview-title">{t("preview.title")}</CardTitle>
               <Preview
                 sky={placeholder === null ? drawn : null}
@@ -330,10 +359,11 @@ export function DomePage() {
                 placeholder={placeholder}
               />
             </Card>
-            <Card aria-labelledby="download-title">
+            <Card aria-labelledby="download-title" className="order-8">
               <CardTitle id="download-title">{t("download.title")}</CardTitle>
               <DownloadPanel
                 request={request}
+                reason={downloadReason}
                 fileName={fileName}
                 moonWarning={moonWarning}
                 onChangeTime={() => timeRef.current?.focus()}
@@ -356,6 +386,8 @@ export function DomePage() {
             type="button"
             onClick={() => {
               const element = document.getElementById(target);
+              // A section in a fold opens first
+              element?.querySelectorAll("details").forEach((d) => (d.open = true));
               element?.scrollIntoView();
               element?.focus();
             }}

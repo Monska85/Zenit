@@ -20,6 +20,9 @@
     "mapNote": "The map comes from OpenStreetMap's servers, which see the area you look at.",
     "mapLoading": "Loading the map...",
     "mapLabel": "Map: click to choose the place",
+    "mapHint": "Click the map or drag the marker to move the point.",
+    "mapHintEmpty": "Click the map to choose the point.",
+    "hideMap": "Hide the map",
     "marker": "The chosen place: move it with the arrow keys",
     "latitude": "Latitude",
     "longitude": "Longitude",
@@ -33,7 +36,9 @@
   "time": {
     "title": "Date and time",
     "date": "Date",
-    "time": "Time (local time of the place)",
+    "time": "Local time",
+    "zoneHint": "In the place's time zone, {{zone}}.",
+    "zoneHintNone": "In the time zone of the place.",
     "range": "Choose a date from 1 January 1900 to 31 December 2050.",
     "gap": "That time does not exist there: the clocks moved forward. It is read as {{offset}}.",
     "fold": "That time happens twice there: the clocks moved back. The first one is used, {{offset}}."
@@ -84,6 +89,8 @@
   "preview": {
     "title": "Preview",
     "alt": "The ceiling as the dome will light it.",
+    "caption": "The sky as the ceiling shows it, seen from below looking up: so east is on the left.",
+    "details": "All the counts",
     "noPlace": "Choose a place to see its sky.",
     "badDate": "Choose a date and a time to see the sky.",
     "loading": "Drawing the sky...",
@@ -93,13 +100,12 @@
   "counts": {
     "holes_one": "{{count}} hole",
     "holes_other": "{{count}} holes",
+    "constellations_one": "{{count}} constellation",
+    "constellations_other": "{{count}} constellations",
     "stars_one": "{{count}} star",
     "stars_other": "{{count}} stars",
     "figureStars_one": "{{count}} in the constellations",
     "figureStars_other": "{{count}} in the constellations",
-    "planets_one": "{{count}} planet ({{names}})",
-    "planets_other": "{{count}} planets ({{names}})",
-    "moon": "the Moon",
     "dropped_one": "{{count}} star left out, too close to another",
     "dropped_other": "{{count}} stars left out, too close to others",
     "aboveMax_one": "{{count}} star above the top of the dome",
@@ -113,6 +119,17 @@
     "writing": "Writing the file...",
     "done": "Done in {{seconds}} s. The file is {{size}} MB.",
     "failed": "The dome could not be built. Try again; if it fails again, reload the page.",
+    "why": {
+      "failed": "The sky could not be drawn, so there is nothing to build.",
+      "noPlace": "Choose a place first.",
+      "looking": "Wait a moment: the time zone of the place is being found.",
+      "noZone": "Choose the time zone of the place first.",
+      "badDate": "Choose a date and a time first.",
+      "drawing": "Wait a moment: the sky is being drawn.",
+      "font": "Wait a moment: the font is loading.",
+      "fontFailed": "The font could not be loaded: press \"Try again\" under the text.",
+      "text": "Change the text first: the note under it says why."
+    },
     "print": "The dome prints upright, rim down, as the published domes."
   },
   "directions": {
@@ -165,10 +182,12 @@
     "map": "The map is the one exception: only after you press \"Show on a map\", it loads from OpenStreetMap's servers, which then see your IP address and the area you look at.",
     "nothingElse": "No analytics, no fonts and no scripts from other sites.",
     "nothingStored": "Nothing you enter is kept: a reload starts again. The browser keeps only the theme and the language you chose.",
+    "more": "More about privacy",
     "osmPolicy": "OpenStreetMap's privacy policy"
   },
   "sources": {
     "title": "Sources",
+    "show": "Show the sources and their licenses",
     "stars": "Stars: HYG database (CC BY-SA 4.0)",
     "cities": "Towns and cities: GeoNames (CC BY 4.0)",
     "map": "Map: OpenStreetMap (ODbL)",

@@ -51,7 +51,7 @@ def zipped(name, text):
 
 def sources(cities=CITIES, names=NAMES):
     return {
-        dome_cities.CITIES: zipped("cities15000.txt", cities),
+        dome_cities.CITIES: zipped("cities5000.txt", cities),
         dome_cities.REGIONS: REGIONS.encode("utf-8"),
         dome_cities.NAMES: zipped("alternateNamesV2.txt", names),
     }
@@ -111,7 +111,7 @@ class CityToolTest(unittest.TestCase):
     def test_an_archive_without_its_file_fails(self):
         bad = sources()
         bad[dome_cities.CITIES] = zipped("other.txt", CITIES)
-        with self.assertRaisesRegex(dome_cities.CityError, "cities15000.txt"):
+        with self.assertRaisesRegex(dome_cities.CityError, "cities5000.txt"):
             dome_cities.render(bad, "2026-12-02")
 
     def test_the_summary_names_each_change_by_id(self):
