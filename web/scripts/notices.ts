@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The third-party notices, one file per page (docs/web/web-app-v1.md#publishing,
-// docs/web/dome-generator-v1.md#licenses). rollup-plugin-license checks every package the build bundles; the
-// packages of each page are those of the chunks its manifest entry reaches (the generator's build worker included),
-// read from each chunk's module ids. The web app's THIRD_PARTY_NOTICES.txt at the root lists its packages, the fixed
+// docs/web/dome-generator-v1.md#licenses), each page built on its own. rollup-plugin-license checks every package the
+// build bundles; the packages of a page are those of the chunks its entry reaches (the generator's build worker
+// included), read from each chunk's module ids. The web app's THIRD_PARTY_NOTICES.txt at the root lists its packages, the fixed
 // entries below and the prebundled installer; the generator's dome/THIRD_PARTY_NOTICES.txt lists its packages and its
 // data. The build fails on a bundled package whose license GPL-3.0-or-later cannot include or that ships no license
 // text.
@@ -393,8 +393,11 @@ export function workerNotices(): Plugin {
   };
 }
 
-/** The build plugins: the license check of every bundled package, then each page's THIRD_PARTY_NOTICES.txt. */
-export function thirdPartyNotices(repository: string, root: string): Plugin[] {
+/** The build plugins of one page: the license check of every bundled package, then the page's
+ * THIRD_PARTY_NOTICES.txt and the list of its packages in .vite/ for the web image's check (tools/web_image.py). The
+ * web app's build writes the root notices; the generator's build writes dome/THIRD_PARTY_NOTICES.txt with its build
+ * worker's packages and its data. */
+export function thirdPartyNotices(repository: string, root: string, page: "app" | "dome" = "app"): Plugin[] {
   let bundled: BundledPackage[] = [];
   const check = license({
     thirdParty: {
@@ -418,53 +421,48 @@ export function thirdPartyNotices(repository: string, root: string): Plugin[] {
       generateBundle(_options, bundle) {
         const chunks = bundle as unknown as Record<string, ChunkInfo>;
         const top = root.replaceAll("\\", "/");
-        // The license plugin's description of a package, where it has one, so the app's file stays as it was
+        // The license plugin's description of a package, where it has one
         const described = new Map(bundled.map((pkg) => [key(pkg), pkg]));
         const asDescribed = (pkg: BundledPackage): BundledPackage => described.get(key(pkg)) ?? pkg;
-        const app = packagesOf(pageModules(chunks, "/index.html", top)).map(asDescribed);
-        const listed = new Set(app.map(key));
-        const inside = PREBUNDLED.flatMap((name) => dependencyTree(name)).filter((pkg) => {
-          if (listed.has(key(pkg))) return false;
-          listed.add(key(pkg));
-          return true;
-        });
+        if (page === "app") {
+          const app = packagesOf(pageModules(chunks, "/index.html", top)).map(asDescribed);
+          const listed = new Set(app.map(key));
+          const inside = PREBUNDLED.flatMap((name) => dependencyTree(name)).filter((pkg) => {
+            if (listed.has(key(pkg))) return false;
+            listed.add(key(pkg));
+            return true;
+          });
+          const refused = inside.filter((pkg) => !licenseAllowed(pkg.license));
+          if (refused.length) {
+            this.error(`license not allowed: ${refused.map((pkg) => `${key(pkg)} (${pkg.license})`).join(", ")}`);
+          }
+          this.emitFile({
+            type: "asset",
+            fileName: "THIRD_PARTY_NOTICES.txt",
+            source: renderNotices([...app, ...inside], repository),
+          });
+          this.emitFile({ type: "asset", fileName: ".vite/notices.json", source: packageList(app) });
+          return;
+        }
         const dome = packagesOf([...pageModules(chunks, "/dome/index.html", top), ...workerModuleIds]).map(asDescribed);
-        const refused = [...inside, ...dome].filter((pkg) => !licenseAllowed(pkg.license));
+        const refused = dome.filter((pkg) => !licenseAllowed(pkg.license));
         if (refused.length) {
           this.error(`license not allowed: ${refused.map((pkg) => `${key(pkg)} (${pkg.license})`).join(", ")}`);
         }
         this.emitFile({
           type: "asset",
-          fileName: "THIRD_PARTY_NOTICES.txt",
-          source: renderNotices([...app, ...inside], repository),
-        });
-        // For the web image's check that the root notices name no package only the generator bundles
-        const appKeys = new Set(app.map(key));
-        this.emitFile({
-          type: "asset",
-          fileName: ".vite/notices.json",
-          source:
-            JSON.stringify(
-              {
-                app: [...appKeys].sort(),
-                generator: dome.map(key).sort(),
-                generatorOnly: dome
-                  .map(key)
-                  .filter((k) => !appKeys.has(k))
-                  .sort(),
-              },
-              null,
-              2,
-            ) + "\n",
-        });
-        this.emitFile({
-          type: "asset",
           fileName: "dome/THIRD_PARTY_NOTICES.txt",
           source: renderNotices(dome, repository, undefined, DOME_PAGE),
         });
+        this.emitFile({ type: "asset", fileName: ".vite/dome-notices.json", source: packageList(dome) });
       },
     },
   ];
+}
+
+/** A page's packages as `name@version`, sorted, for the web image's check. */
+function packageList(packages: BundledPackage[]): string {
+  return JSON.stringify({ packages: packages.map(key).sort() }, null, 2) + "\n";
 }
 
 const REPOSITORY_ROOT = fileURLToPath(new URL("../../", import.meta.url));

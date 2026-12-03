@@ -400,7 +400,7 @@ Plain, short and warm. "Zenit" for the projector, "light" for what it shines, "d
 
 ## Publishing
 
-- **Site.** One GitHub Pages site holds the latest web app at its root, the star dome generator under `dome/` (a second entry of the same build, [Star dome generator](dome-generator-v1.md)) and the latest firmware under `firmware/` (the ESP Web Tools manifest and the firmware parts it writes). The board's web image leaves the generator out. The app uses relative URLs, so the site works at `/<repository>/` or anywhere else.
+- **Site.** One GitHub Pages site holds the latest web app at its root, the star dome generator under `dome/` (a separate build of the same project, [Star dome generator](dome-generator-v1.md)) and the latest firmware under `firmware/` (the ESP Web Tools manifest and the firmware parts it writes). The board's web image leaves the generator out. The app uses relative URLs, so the site works at `/<repository>/` or anywhere else.
 - **Releases.** The web app is released by release-please as the package `web`, tags `web-vX.Y.Z`, separately from the firmware (`vX.Y.Z`). A web release attaches `zenit-web-X.Y.Z.tar.gz`; the Pages job assembles the site from the latest of each, whichever released last, and deploys it when the repository is public.
 - **Notices.** The build writes `THIRD_PARTY_NOTICES.txt` at the root of the app, listing every bundled package with its license and the license texts, and fails when a bundled package has a license GPL-3.0-or-later cannot include or no license text. The app's `LICENSE.txt` and `LICENSE-EXCEPTION.txt` are written next to it.
 - **Version.** The Privacy page shows the app version (from `web/package.json`) and links the source of the repository the build runs for.
