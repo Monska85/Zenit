@@ -40,6 +40,16 @@ class WebImageTest(unittest.TestCase):
 
     def write_manifest(self, chunks):
         chunks.setdefault(web_image.INSTALLER_ENTRY, {"file": "assets/installer-1.js", "isDynamicEntry": True})
+        # The generator's own build, under dome/
+        (self.dist / "dome" / "assets").mkdir(parents=True, exist_ok=True)
+        (self.dist / "dome" / "index.html").write_text("<html>generator</html>", encoding="utf-8")
+        (self.dist / "dome" / "assets" / "dome-1.js").write_text("generator", encoding="utf-8")
+        # The package lists of both builds (web/scripts/notices.ts)
+        (self.dist / ".vite").mkdir(exist_ok=True)
+        (self.dist / ".vite" / "notices.json").write_text(json.dumps({"packages": ["react@19.0.0"]}), encoding="utf-8")
+        (self.dist / ".vite" / "dome-notices.json").write_text(
+            json.dumps({"packages": ["leaflet@1.9.4", "react@19.0.0"]}), encoding="utf-8"
+        )
         (self.dist / ".vite").mkdir(exist_ok=True)
         (self.dist / ".vite" / "manifest.json").write_text(json.dumps(chunks), encoding="utf-8")
         for chunk in chunks.values():
@@ -196,12 +206,14 @@ class WebImageTest(unittest.TestCase):
             path.unlink()
 
     def write_two_pages(self):
-        """A build of the app and the star dome generator, with a stylesheet naming a font and a stray file."""
-        (self.dist / "dome").mkdir()
-        (self.dist / "dome" / "index.html").write_text('<script src="../assets/dome-9.js"></script>', encoding="utf-8")
+        """The app's build and the star dome generator's own build under dome/, with a stylesheet naming a font and a
+        stray file."""
+        (self.dist / "dome" / "assets").mkdir(parents=True, exist_ok=True)
+        (self.dist / "dome" / "index.html").write_text('<script src="./assets/dome-9.js"></script>', encoding="utf-8")
+        (self.dist / "dome" / "assets" / "dome-9.js").write_text("x", encoding="utf-8")
+        (self.dist / "dome" / "assets" / "locale-it-8.js").write_text("x", encoding="utf-8")
         (self.dist / "dome" / "THIRD_PARTY_NOTICES.txt").write_text("notice", encoding="utf-8")
         (self.dist / "assets" / "font-5.woff2").write_bytes(b"font")
-        (self.dist / "assets" / "dome-locale-it-8.js").write_text("x", encoding="utf-8")
         (self.dist / "stray.txt").write_text("x", encoding="utf-8")
         self.write_manifest(
             {
@@ -213,14 +225,6 @@ class WebImageTest(unittest.TestCase):
                     "dynamicImports": [web_image.INSTALLER_ENTRY],
                 },
                 "_shared": {"file": "assets/shared-3.js"},
-                "dome/index.html": {
-                    "file": "assets/dome-9.js",
-                    "isEntry": True,
-                    "imports": ["_shared"],
-                    "dynamicImports": ["_dome-locale-it"],
-                    "assets": ["assets/stars-7.json"],
-                },
-                "_dome-locale-it": {"file": "assets/dome-locale-it-8.js"},
             }
         )
         (self.dist / "assets" / "app-6.css").write_text(
@@ -255,7 +259,7 @@ class WebImageTest(unittest.TestCase):
 
     def test_a_file_of_the_generator_is_refused_even_when_the_app_names_it(self):
         self.write_two_pages()
-        for ref in ("./dome/index.html", "./assets/dome-locale-it-8.js"):
+        for ref in ("./dome/index.html", "./dome/assets/dome-1.js"):
             (self.dist / "index.html").write_text(f'<html><link href="{ref}"></html>', encoding="utf-8")
             with self.subTest(ref=ref), self.assertRaises(web_image.AssetsError):
                 web_image.collect(self.dist, self.public)
@@ -268,6 +272,42 @@ class WebImageTest(unittest.TestCase):
         paths = [f[0] for f in web_image.collect(self.dist, self.public)]
         self.assertIn("assets/app-6.css", paths)
         self.assertNotIn("gone.js", paths)
+
+    def locales(self):
+        """Catalogs of their own: the generator's text, one the app shares, and a short one."""
+        root = Path(self.tmp.name) / "locales"
+        (root / "en").mkdir(parents=True)
+        (root / "en" / "dome.json").write_text(json.dumps({"a": {"b": "The Moon is below the horizon {{x}} now."},
+                                                          "shared": "Choose your language here", "short": "Moon"}),
+                                               encoding="utf-8")
+        (root / "en" / "common.json").write_text(json.dumps({"lang": "Choose your language here"}), encoding="utf-8")
+        return root
+
+    def test_the_catalog_texts_checked_are_the_generator_s_own_long_pieces(self):
+        self.assertEqual(web_image.catalog_texts(self.locales()), ["The Moon is below the horizon"])
+
+    def test_a_packed_file_with_a_generator_text_is_refused(self):
+        locales = self.locales()
+        files = web_image.collect(self.dist, self.public)
+        web_image.check_generator_free(self.dist, files, locales)
+        (self.dist / "assets" / "app-abc.js").write_text('t("The Moon is below the horizon ")', encoding="utf-8")
+        with self.assertRaisesRegex(web_image.AssetsError, "generator's text"):
+            web_image.check_generator_free(self.dist, web_image.collect(self.dist, self.public), locales)
+
+    def test_root_notices_naming_a_generator_only_package_are_refused(self):
+        locales = self.locales()
+        (self.dist / "THIRD_PARTY_NOTICES.txt").write_text("1. react\n   Version: 19.0.0\n2. leaflet\n", encoding="utf-8")
+        with self.assertRaisesRegex(web_image.AssetsError, "leaflet@1.9.4"):
+            web_image.check_generator_free(self.dist, web_image.collect(self.dist, self.public), locales)
+        (self.dist / ".vite" / "notices.json").write_text(
+            json.dumps({"packages": ["leaflet@1.9.4", "react@19.0.0"]}), encoding="utf-8"
+        )
+        web_image.check_generator_free(self.dist, web_image.collect(self.dist, self.public), locales)
+        for name in ("notices.json", "dome-notices.json"):
+            (self.dist / ".vite" / name).unlink()
+            with self.subTest(name=name), self.assertRaisesRegex(web_image.AssetsError, name):
+                web_image.check_generator_free(self.dist, web_image.collect(self.dist, self.public), locales)
+            (self.dist / ".vite" / name).write_text(json.dumps({"packages": []}), encoding="utf-8")
 
     def test_a_manifest_without_the_app_entry_is_refused(self):
         self.write_manifest({"src/main.tsx": {"file": "assets/app-abc.js", "isEntry": True}})
