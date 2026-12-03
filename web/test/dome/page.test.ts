@@ -12,7 +12,7 @@ import {
   type City,
   type CityFile,
 } from "../../src/dome/page/cities";
-import { formatDate } from "../../src/dome/page/date-format";
+import { DATE_FORMATS, formatDate, menuFormat, menuFormats } from "../../src/dome/page/date-format";
 import { dateInRange, localToUtc, offsetLabel, parseDate, parseTime, zoneOffset } from "../../src/dome/page/local-time";
 
 const at = (iso: string): number => Date.parse(iso);
@@ -108,6 +108,28 @@ describe("date formats", () => {
     expect(formatDate(d, "words", "en-US", "en")).toBe("4 July 2026");
     expect(formatDate(d, "words", "en-US", "it")).toBe("4 luglio 2026");
     expect(formatDate({ year: 1900, month: 1, day: 1 }, "words", "en-US", "en")).toBe("1 January 1900");
+  });
+
+  it("offers a text once, keeping the browser's format first", () => {
+    const examples = (date: typeof d, locale: string, language: string) =>
+      Object.fromEntries(DATE_FORMATS.map((f) => [f, formatDate(date, f, locale, language)])) as Record<
+        (typeof DATE_FORMATS)[number],
+        string
+      >;
+    for (const [locale, language] of [
+      ["it-IT", "it"],
+      ["en-GB", "en"],
+    ] as const) {
+      const shown = examples({ year: 2026, month: 12, day: 3 }, locale, language);
+      expect(menuFormats(shown)).toEqual(["browser", "mdy", "ymd", "dots", "words"]);
+      expect(menuFormats(shown).map((f) => shown[f])).toContain("03/12/2026");
+      expect(menuFormat(shown, "dmy")).toBe("browser");
+      expect(menuFormat(shown, "mdy")).toBe("mdy");
+    }
+    expect(menuFormats(examples(d, "en-US", "en"))).toEqual(DATE_FORMATS);
+    const american = examples({ year: 2026, month: 12, day: 10 }, "en-US", "en");
+    expect(menuFormats(american)).toEqual(["browser", "dmy", "ymd", "dots", "words"]);
+    expect(menuFormat(american, "mdy")).toBe("browser");
   });
 });
 
