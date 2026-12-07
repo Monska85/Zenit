@@ -161,6 +161,10 @@ web-check: web-test web-size web-image web-e2e web-screenshots
 dome-stars *args:
     {{python}} tools/dome_stars.py write {{args}}
 
+# Make the star dome generator's city file from GeoNames (downloads it, or ARGS: --source folder of the three files)
+dome-cities *args:
+    {{python}} tools/dome_cities.py write {{args}}
+
 # Make the star dome generator's planet ephemeris from JPL DE421 (needs numpy and jplephem; ARGS: --source de421.bsp)
 dome-ephemeris *args:
     {{python}} tools/dome_ephemeris.py write {{args}}

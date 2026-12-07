@@ -37,6 +37,10 @@ export default defineConfig(
       "src/release/**/*.ts",
       "src/device/**/*.ts",
       "src/wifi/**/*.ts",
+      "src/dome/geometry/**/*.ts",
+      "src/dome/holes/**/*.ts",
+      "src/dome/sky/**/*.ts",
+      "src/dome/page/**/*.ts",
     ],
     rules: {
       "no-restricted-globals": [

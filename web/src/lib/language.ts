@@ -3,7 +3,7 @@
 // The language of the page (docs/web/web-app-v1.md#languages): the person's choice, kept in the browser, or the
 // browser's own languages while the choice is "Match my device". The choice never leaves the browser.
 
-import { changeLanguage, i18n, resolveLanguage } from "../i18n";
+import { changeLanguage, i18n, resolveLanguage } from "../i18n/core";
 import { loadLanguage, saveLanguage } from "./storage";
 
 const browserLanguages = (): readonly string[] => navigator.languages ?? [navigator.language];

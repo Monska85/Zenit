@@ -5,6 +5,11 @@ import { collectErrors, connectByAddress, expect, test } from "./fixtures.ts";
 test("states what the app does with data, and links the license and the notices", async ({ page }) => {
   await page.goto("/#/privacy");
   await expect(page.getByText("This app sends nothing to any server on the internet.")).toBeVisible();
+  await expect(
+    page.getByText(
+      "The star dome generator on this site is a separate page with its own privacy note: it can show a map from OpenStreetMap.",
+    ),
+  ).toBeVisible();
   await expect(page.getByTestId("app-version")).toHaveText(/^Version \d+\.\d+\.\d+/);
   for (const [name, path] of [
     ["License", "LICENSE.txt"],

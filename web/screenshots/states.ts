@@ -640,6 +640,7 @@ export const STATES: State[] = [
     },
   },
   ...italianStates(),
+  ...domeStates(),
 ];
 
 /**
@@ -757,6 +758,75 @@ function italianStates(): State[] {
     },
   ];
   return states.map((state) => ({ ...state, locale: "it-IT", phoneOnly: true, dark: true }));
+}
+
+/** The star dome generator's page with the synthetic city file of the end-to-end tests (no map, no outside request). */
+async function domePage(page: Page): Promise<void> {
+  await page.route("**/dome/assets/cities-*.json", (route) =>
+    route.fulfill({ path: "e2e/site/dome/cities.json", contentType: "application/json" }),
+  );
+  await page.goto("/dome/");
+}
+
+/** The generator with a synthetic place and a fixed date and time, after its sky is drawn. */
+async function domeSky(page: Page, city: string, date: string, moon = false): Promise<void> {
+  await domePage(page);
+  await page.getByTestId("date").fill(date);
+  const search = page.getByTestId("city-search");
+  await search.click();
+  await search.fill(city);
+  await page.getByRole("listbox").getByRole("option").first().click();
+  if (moon) await page.getByRole("switch", { name: /^(Moon|Luna)$/ }).check();
+  await expect(page.getByTestId("preview")).not.toHaveAttribute("data-holes", "");
+  await expect(page.getByTestId("text-usage")).not.toHaveText("");
+}
+
+/** The generator's states (docs/web/dome-generator-v1.md#reference-screenshots). */
+function domeStates(): State[] {
+  return [
+    {
+      name: "dome-empty",
+      dark: true,
+      reach: async (page) => {
+        await domePage(page);
+        // The date field shows today: a fixed date keeps the image the same every day
+        await page.getByTestId("date").fill("2026-07-04");
+        await expect(page.getByTestId("text-usage")).not.toHaveText("");
+      },
+    },
+    {
+      name: "dome-sky",
+      dark: true,
+      reach: (page) => domeSky(page, "Testville", "2026-07-04"),
+    },
+    {
+      name: "dome-moon-warning",
+      dark: true,
+      reach: async (page) => {
+        await domeSky(page, "Eastport", "1969-07-17", true);
+        await expect(page.getByTestId("moon-warning")).toBeVisible();
+      },
+    },
+    ...(["Northern sky", "Southern sky"] as const).map((label) => ({
+      name: `dome-${label.split(" ")[0]!.toLowerCase()}`,
+      dark: true,
+      reach: async (page: Page) => {
+        await domePage(page);
+        await page.getByRole("radio", { name: label }).check({ force: true });
+        await expect(page.getByTestId("counts")).toContainText("Constellations");
+        await expect(page.getByTestId("text-usage")).not.toHaveText("");
+      },
+    })),
+    {
+      name: "dome-italian",
+      locale: "it-IT",
+      reach: async (page) => {
+        await page.addInitScript(() => localStorage.setItem("zenit.language", "it"));
+        await domeSky(page, "Testville", "2026-07-04");
+        await expect(page.getByRole("heading", { name: "Crea la tua cupola stellata" })).toBeVisible();
+      },
+    },
+  ];
 }
 
 export const WIDTHS = [
