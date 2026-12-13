@@ -4,3 +4,4 @@
 
 declare const __APP_VERSION__: string;
 declare const __REPOSITORY_URL__: string;
+declare const __SITE_URL__: string;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { DOME, expectDomeLinks } from "./dome-links.ts";
 import { collectErrors, connectByAddress, expect, test } from "./fixtures.ts";
 
 test("states what the app does with data, and links the license and the notices", async ({ page }) => {
@@ -7,7 +8,7 @@ test("states what the app does with data, and links the license and the notices"
   await expect(page.getByText("This app sends nothing to any server on the internet.")).toBeVisible();
   await expect(
     page.getByText(
-      "The star dome generator on this site is a separate page with its own privacy note: it can show a map from OpenStreetMap.",
+      "The star dome generator is a separate page of the project's site, with its own privacy note: it can show a map from OpenStreetMap. When this app runs on your Zenit, the link takes you to that site on the internet.",
     ),
   ).toBeVisible();
   await expect(page.getByTestId("app-version")).toHaveText(/^Version \d+\.\d+\.\d+/);
@@ -26,6 +27,16 @@ test("states what the app does with data, and links the license and the notices"
     "href",
     /^https:\/\/github\.com\/[^/]+\/[^/]+$/,
   );
+});
+
+test("links the star dome generator on the project's site from the footer and the Privacy page", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await page.goto("/");
+  await expectDomeLinks(page);
+  expect(DOME).toMatch(/^https:\/\/[^/]+\/(.+\/)?dome\/$/);
+  // A link the person does not open asks nothing of the site
+  expect(requests.filter((url) => url.startsWith(DOME))).toEqual([]);
 });
 
 test("the notices list the bundled packages and the fixed entries", async ({ page }) => {

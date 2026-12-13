@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vitest/config";
 import { licenseFiles, thirdPartyNotices, workerNotices } from "./scripts/notices.ts";
 import { repositoryUrl } from "./scripts/repository.ts";
+import { siteUrl } from "./scripts/site.ts";
 
 // The Content Security Policy in index.html blocks the inline script that the development server needs for live
 // reload, so only builds carry it.
@@ -15,6 +16,7 @@ const cspOnlyInBuilds = (): Plugin => ({
 });
 
 const repository = repositoryUrl(process.env);
+const site = siteUrl(process.env);
 
 // Each language other than English is one chunk of its own, loaded when it is chosen (docs/adr/0007-translations.md)
 const localeChunks = {
@@ -44,6 +46,7 @@ export default defineConfig(({ mode }) => {
         (JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string }).version,
       ),
       __REPOSITORY_URL__: JSON.stringify(repository),
+      __SITE_URL__: JSON.stringify(site),
     },
     plugins: [
       react(),
