@@ -3,6 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { Card, CardTitle } from "../components/card";
 import { Sentence, slot } from "../components/sentence";
+import { DOME_LINK } from "../dome-link";
 
 const link = "inline-flex min-h-11 items-center font-medium text-primary underline";
 
@@ -21,7 +22,21 @@ export function PrivacyView() {
           <li>{t("data.stored")}</li>
           <li>{t("data.secrets")}</li>
           <li>{t("data.firmware")}</li>
-          <li>{t("data.generator")}</li>
+          <li>
+            {/* A paragraph: the link inside the sentence is as high as its line */}
+            <p>
+              <Sentence
+                text={t("data.generator", { generator: slot("generator") })}
+                parts={{
+                  generator: (
+                    <a className="font-medium text-primary underline" {...DOME_LINK}>
+                      {t("data.generatorLink")}
+                    </a>
+                  ),
+                }}
+              />
+            </p>
+          </li>
         </ul>
       </Card>
       <Card aria-labelledby="privacy-about">

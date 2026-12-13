@@ -5,6 +5,7 @@
 
 import { expect, test } from "./fixtures.ts";
 import { mockBoard } from "./mock-board.ts";
+import { expectDomeLinks } from "./dome-links.ts";
 import { FakeBoard } from "../test/helpers.ts";
 
 test("finds the board that served it and connects by itself, with no Connect screen", async ({
@@ -21,6 +22,15 @@ test("finds the board that served it and connects by itself, with no Connect scr
   await page.getByRole("button", { name: /^Connection:/ }).click();
   await expect(page.getByRole("group", { name: "Theme" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Disconnect" })).toHaveCount(0);
+});
+
+test("links the star dome generator on the project's site, which the board does not serve", async ({
+  page,
+  servedSimulator,
+}) => {
+  await page.goto(`${servedSimulator.origin}/`);
+  await expect(page.getByRole("button", { name: /^Connection: (WiFi|USB)/ })).toBeVisible();
+  await expectDomeLinks(page);
 });
 
 test("controls the light as over any other connection", async ({ page, servedSimulator }) => {

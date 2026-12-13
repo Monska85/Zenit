@@ -7,6 +7,7 @@ import { translate } from "../i18n";
 import { cn } from "../lib/utils";
 import { BoardProvider, useBoard } from "./board-context";
 import { BottomMessage } from "./components/bottom-message";
+import { DOME_LINK } from "./dome-link";
 import { clearNotice, useNotice } from "./notice";
 import { screenOf, useRoute, type Route } from "./route";
 import { LostBanner } from "./shell/lost-banner";
@@ -87,7 +88,13 @@ function Shell() {
           {screen === "light" && <LightView />}
         </Suspense>
       </main>
-      <footer className="mt-auto flex justify-center pt-4 text-sm">
+      <footer className="mt-auto flex flex-wrap justify-center pt-4 text-sm">
+        <a
+          {...DOME_LINK}
+          className="inline-flex min-h-11 items-center px-3 text-muted-foreground underline hover:text-foreground"
+        >
+          {t("footer.dome")}
+        </a>
         <a
           href="#/privacy"
           aria-current={current === "privacy" ? "page" : undefined}
