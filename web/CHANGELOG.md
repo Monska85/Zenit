@@ -2,6 +2,13 @@
 
 All notable changes to the web app are listed here, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release-please writes a section for each release from the commits on `main` that touch `web/`.
 
+## [1.4.0](https://github.com/Monska85/Zenit/compare/web-v1.3.0...web-v1.4.0) (2026-12-13)
+
+
+### Added
+
+* **web:** link the star dome generator from the app ([#48](https://github.com/Monska85/Zenit/issues/48)) ([ba3e48f](https://github.com/Monska85/Zenit/commit/ba3e48f2268251e0a004de856a6e78dfb28c8cdf))
+
 ## [1.3.0](https://github.com/Monska85/Zenit/compare/web-v1.2.0...web-v1.3.0) (2026-12-07)
 
 
