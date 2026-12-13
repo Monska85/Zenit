@@ -10,7 +10,7 @@ pyserial==3.5
 websockets==17.4
 
 # The certificate bundle: Espressif's generator (tools/crt_bundle.py) and the check of the GitHub Pages chain
-cryptography==50.0.2
+cryptography==51.0.1
 
 # The IANA time zone table of the web app (tools/tz_table.py makes web/src/device/zones.json from it)
 tzdata==2026.6
