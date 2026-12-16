@@ -10,8 +10,8 @@
   "menu": "Tema e lingua",
   "failure": "Questa pagina non è riuscita a mostrare il generatore. Ricaricala per ricominciare.",
   "sky": {
-    "legend": "Quale cielo",
-    "date": "Il cielo di una data e di un luogo",
+    "legend": "Scegli il cielo",
+    "date": "Cielo per luogo e data",
     "north": "Cielo boreale",
     "south": "Cielo australe"
   },
@@ -22,7 +22,7 @@
     "suggestions": "Suggerimenti",
     "loadFailed": "Non è stato possibile caricare l'elenco delle città. Ricarica la pagina o scrivi le coordinate.",
     "showMap": "Mostra sulla mappa",
-    "mapNote": "La mappa arriva dai server di OpenStreetMap, che vedono la zona che guardi.",
+    "mapNote": "La mappa arriva dai server di OpenStreetMap, che sanno così quale zona stai guardando.",
     "mapLoading": "Caricamento della mappa...",
     "mapLabel": "Mappa: fai clic per scegliere il luogo",
     "mapHint": "Fai clic sulla mappa o trascina il segnaposto per spostare il punto.",
@@ -35,7 +35,7 @@
     "zone": "Fuso orario: {{zone}}",
     "changeZone": "Cambia",
     "zoneLabel": "Fuso orario",
-    "zoneFailed": "Non è stato possibile trovare il fuso orario di questo punto. Sceglilo qui sotto.",
+    "zoneFailed": "Non è stato possibile trovare il fuso orario di questo luogo. Sceglilo qui sotto.",
     "zoneLooking": "Ricerca del fuso orario..."
   },
   "time": {
@@ -45,8 +45,8 @@
     "zoneHint": "Nel fuso orario del luogo, {{zone}}.",
     "zoneHintNone": "Nel fuso orario del luogo.",
     "range": "Scegli una data dal 1° gennaio 1900 al 31 dicembre 2050.",
-    "gap": "Quell'ora lì non esiste: gli orologi sono andati avanti. Viene letta come {{offset}}.",
-    "fold": "Quell'ora lì capita due volte: gli orologi sono tornati indietro. Si usa la prima, {{offset}}."
+    "gap": "In quel luogo quest'ora non esiste, perché gli orologi vanno avanti. Per il calcolo si usa {{offset}}.",
+    "fold": "In quel luogo quest'ora capita due volte, perché gli orologi tornano indietro. Per il calcolo si usa la prima ({{offset}})."
   },
   "text": {
     "title": "Testo",
@@ -55,12 +55,12 @@
     "tooManyCharacters_one": "Il testo è troppo lungo: al massimo {{count}} carattere.",
     "tooManyCharacters_many": "Il testo è troppo lungo: al massimo {{count}} caratteri.",
     "tooManyCharacters_other": "Il testo è troppo lungo: al massimo {{count}} caratteri.",
-    "missingGlyph": "Il carattere tipografico non ha {{character}}.",
-    "tooWide": "Il testo è troppo lungo: accorcialo perché stia in {{width}} mm.",
+    "missingGlyph": "Il font non ha il carattere {{character}}.",
+    "tooWide": "Il testo è troppo lungo: accorcialo per farlo stare in {{width}} mm.",
     "format": "Formato della data",
     "useDate": "Usa la data",
     "useName": "Usa il nome del cielo",
-    "fontFailed": "Non è stato possibile caricare il carattere tipografico: il testo non può essere controllato e la cupola non può essere costruita.",
+    "fontFailed": "Non è stato possibile caricare il font, che serve per controllare il testo e creare la cupola.",
     "retry": "Riprova"
   },
   "bodies": {
@@ -87,21 +87,21 @@
     "changeTime": "Cambia l'ora"
   },
   "advanced": {
-    "title": "Avanzate",
+    "title": "Impostazioni avanzate",
     "faintest": "Stelle più deboli",
     "faintestHint": "Stelle fino alla magnitudine {{value}}: un numero più alto aggiunge stelle più deboli.",
     "highlight": "Evidenzia le costellazioni"
   },
   "preview": {
     "title": "Anteprima",
-    "alt": "Il soffitto come lo illuminerà la cupola.",
-    "caption": "Il cielo come lo mostra il soffitto, visto da sotto guardando in alto: per questo l'est è a sinistra.",
-    "details": "Tutti i conteggi",
-    "noPlace": "Scegli un luogo per vedere il suo cielo.",
+    "alt": "Il cielo che la cupola proietterà sul soffitto.",
+    "caption": "Il cielo come lo vedrai sul soffitto, guardando dal basso verso l'alto: per questo l'est è a sinistra.",
+    "details": "Tutti i dettagli",
+    "noPlace": "Scegli un luogo per vedere il cielo da lì.",
     "badDate": "Scegli una data e un'ora per vedere il cielo.",
-    "loading": "Disegno del cielo...",
+    "loading": "Sto disegnando il cielo...",
     "failed": "Non è stato possibile disegnare il cielo. Ricarica la pagina per riprovare.",
-    "noZone": "Scegli il fuso orario del luogo per vederne il cielo."
+    "noZone": "Scegli il fuso orario del luogo per vedere il cielo da lì."
   },
   "counts": {
     "holes_one": "{{count}} foro",
@@ -126,23 +126,23 @@
   },
   "download": {
     "title": "Scarica",
-    "button": "Scarica l'STL",
-    "building": "Costruzione della cupola...",
+    "button": "Scarica STL",
+    "building": "Creazione della cupola...",
     "writing": "Scrittura del file...",
-    "done": "Fatto in {{seconds}} s. Il file è di {{size}} MB.",
-    "failed": "Non è stato possibile costruire la cupola. Riprova; se non funziona di nuovo, ricarica la pagina.",
+    "done": "Fatto in {{seconds}} s. Il file occupa {{size}} MB.",
+    "failed": "Non è stato possibile creare la cupola. Riprova; se succede ancora, ricarica la pagina.",
     "why": {
-      "failed": "Non è stato possibile disegnare il cielo, quindi non c'è niente da costruire.",
+      "failed": "Non è stato possibile disegnare il cielo, quindi non si può creare la cupola.",
       "noPlace": "Prima scegli un luogo.",
       "looking": "Un momento: sto cercando il fuso orario del luogo.",
       "noZone": "Prima scegli il fuso orario del luogo.",
       "badDate": "Prima scegli una data e un'ora.",
       "drawing": "Un momento: sto disegnando il cielo.",
-      "font": "Un momento: sto caricando il carattere.",
-      "fontFailed": "Non è stato possibile caricare il carattere: premi \"Riprova\" sotto il testo.",
-      "text": "Prima cambia il testo: la nota sotto spiega perché."
+      "font": "Un momento: sto caricando il font.",
+      "fontFailed": "Non è stato possibile caricare il font: premi \"Riprova\" sotto il testo.",
+      "text": "Prima correggi il testo: il messaggio sotto il campo spiega perché."
     },
-    "print": "La cupola si stampa in piedi, con il bordo in basso, come le cupole pubblicate."
+    "print": "Stampa la cupola in verticale, con il bordo appoggiato al piano di stampa, come le cupole già pubblicate."
   },
   "directions": {
     "north": "N",
@@ -190,10 +190,10 @@
   },
   "privacy": {
     "title": "Privacy",
-    "inPage": "Il luogo, la data, il testo e la cupola sono creati in questa pagina: niente di ciò che scrivi lascia il tuo browser.",
-    "map": "La mappa è l'unica eccezione: solo dopo che premi \"Mostra sulla mappa\" arriva dai server di OpenStreetMap, che vedono così il tuo indirizzo IP e la zona che guardi.",
-    "nothingElse": "Nessuna statistica, nessun carattere e nessuno script da altri siti.",
-    "nothingStored": "Niente di ciò che scrivi viene conservato: ricaricando si ricomincia. Il browser conserva solo il tema e la lingua che hai scelto.",
+    "inPage": "La cupola viene creata in questa pagina: il luogo, la data e il testo che scegli restano nel tuo browser.",
+    "map": "La mappa è l'unica eccezione: si carica dai server di OpenStreetMap solo dopo che premi \"Mostra sulla mappa\", e quei server vedono il tuo indirizzo IP e la zona che guardi.",
+    "nothingElse": "La pagina non raccoglie statistiche e non carica font o script da altri siti.",
+    "nothingStored": "Niente di ciò che inserisci viene conservato: se ricarichi la pagina, ricominci da capo. Il browser conserva solo il tema e la lingua che hai scelto.",
     "more": "Altro sulla privacy",
     "osmPolicy": "L'informativa sulla privacy di OpenStreetMap"
   },
@@ -203,16 +203,16 @@
     "stars": "Stelle: database HYG (CC BY-SA 4.0)",
     "cities": "Paesi e città: GeoNames (CC BY 4.0)",
     "map": "Mappa: OpenStreetMap (ODbL)",
-    "font": "Carattere: Liberation Sans (SIL Open Font License 1.1)",
+    "font": "Font: Liberation Sans (SIL Open Font License 1.1)",
     "planets": "Pianeti: effemeridi JPL DE421",
     "skyfield": "Magnitudini e scala dei tempi: skyfield (MIT)",
-    "notices": "Note di terze parti",
+    "notices": "Licenze dei componenti esterni",
     "code": "Codice sorgente"
   },
   "footer": {
     "privacy": "Privacy",
     "sources": "Fonti",
-    "notices": "Note di terze parti",
+    "notices": "Licenze dei componenti esterni",
     "source": "Codice sorgente"
   }
 }

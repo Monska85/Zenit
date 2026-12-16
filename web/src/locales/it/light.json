@@ -14,7 +14,7 @@
     "onLineSoon": "Accesa · {{effect}} · si spegne tra meno di un minuto",
     "reduced": "Luce ridotta al {{value}}% per non scaldarsi troppo.",
     "brightness": "Luminosità",
-    "usb": "Connesso via USB. Il cavo USB non alimenta la luce: collega l'alimentatore della luce e usa il WiFi per vederla."
+    "usb": "Connesso via USB. Il cavo USB non alimenta la luce: per vederla accesa, scollega il cavo USB, collega il cavo di alimentazione di Zenit e usa l'app via WiFi."
   },
   "power": {
     "label": "Luce"
@@ -53,7 +53,7 @@
     },
     "guided_breathing": {
       "label": "Respira con la luce",
-      "description": "Inspira mentre la luce cresce, espira mentre cala."
+      "description": "Inspira mentre la luce si fa più intensa, espira mentre si attenua."
     },
     "jingle": {
       "label": "Jingle Bells",
@@ -98,7 +98,7 @@
     "pattern": "Ritmo del respiro",
     "hold": "Tempo per ogni colore",
     "period": "Durata di un respiro",
-    "floor": "Luce minima",
+    "floor": "Luminosità minima",
     "twinkle": "Intensità dello scintillio",
     "fallAsleep": "Questo effetto attenua la luce mentre il timer è attivo. Imposta il timer qui sotto.",
     "newerEffect": "Questo Zenit ha un effetto più recente. Aggiorna l'app per regolarlo."
@@ -110,7 +110,7 @@
     "customWith": "Altro · {{time}}",
     "minutesLabel": "Minuti (da 1 a {{max}})",
     "set": "Imposta",
-    "wholeMinutes": "Scegli un numero intero di minuti da 1 a {{max}}.",
+    "wholeMinutes": "Scegli da 1 a {{max}} minuti, senza decimali.",
     "fadesOut": "Si spegne tra {{time}}.",
     "fadesOutSoon": "Si spegne tra meno di un minuto.",
     "ended": "Il timer è finito. La luce resta spenta finché non la riaccendi."

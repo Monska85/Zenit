@@ -43,19 +43,19 @@
   "wifi": {
     "title": "WiFi",
     "states": {
-      "not_configured": "Non configurato. Zenit non è su una rete WiFi.",
+      "not_configured": "Non configurato. Zenit non è connesso a nessuna rete WiFi.",
       "connecting": "Zenit si sta connettendo alla rete \"{{name}}\"...",
       "connected": "Zenit è connesso alla rete \"{{name}}\".",
       "not_found": "Zenit non trova la rete \"{{name}}\". Continua a cercare.",
-      "wrong_password": "La rete \"{{name}}\" ha rifiutato la password. Zenit continua a riprovare.",
-      "no_address": "Zenit è entrato nella rete \"{{name}}\", ma non ha ricevuto un indirizzo. Continua a riprovare."
+      "wrong_password": "La rete \"{{name}}\" ha rifiutato la password. Zenit continua a provare.",
+      "no_address": "Zenit si è connesso alla rete \"{{name}}\", ma non ha ricevuto un indirizzo IP. Continua a provare."
     },
     "statesUnnamed": {
       "connecting": "Zenit si sta connettendo alla rete WiFi...",
       "connected": "Zenit è connesso alla rete WiFi.",
       "not_found": "Zenit non trova la rete WiFi. Continua a cercare.",
-      "wrong_password": "La rete WiFi ha rifiutato la password. Zenit continua a riprovare.",
-      "no_address": "Zenit è entrato nella rete WiFi, ma non ha ricevuto un indirizzo. Continua a riprovare."
+      "wrong_password": "La rete WiFi ha rifiutato la password. Zenit continua a provare.",
+      "no_address": "Zenit si è connesso alla rete WiFi, ma non ha ricevuto un indirizzo IP. Continua a provare."
     },
     "unknownState": "Zenit segnala uno stato WiFi che l'app non conosce.",
     "signals": {
@@ -64,12 +64,12 @@
       "weak": "debole"
     },
     "address": "Indirizzo",
-    "number": "Numero",
+    "number": "Indirizzo IP",
     "signal": "Segnale",
     "setUp": "Configura il WiFi",
-    "ownAddress": "Quando Zenit è connesso al tuo WiFi, puoi controllarlo dal suo indirizzo, {{address}}. Con una versione aggiornata di Chrome o Edge, questa pagina può connettersi anche usando quel nome.",
-    "phoneAccessHint": "Se un telefono Android non riesce ad aprirlo, consenti a Chrome di trovare dispositivi sulla tua rete: Impostazioni, App, Chrome, Autorizzazioni, Dispositivi nelle vicinanze.",
-    "usbNote": "Per cambiare rete WiFi o farla dimenticare a Zenit, usa il cavo USB.",
+    "ownAddress": "Quando Zenit è connesso al tuo WiFi, apri {{address}} nel browser per controllarlo. Con una versione aggiornata di Chrome o Edge, puoi connetterti a quell'indirizzo anche da questa pagina.",
+    "phoneAccessHint": "Se un telefono Android non riesce ad aprire quell'indirizzo, consenti a Chrome di trovare dispositivi sulla tua rete: Impostazioni, App, Chrome, Autorizzazioni, Dispositivi nelle vicinanze.",
+    "usbNote": "Per cambiare la rete WiFi o farla dimenticare a Zenit, usa il cavo USB.",
     "forget": {
       "button": "Dimentica questa rete",
       "title": "Dimenticare questa rete WiFi?",
@@ -103,7 +103,7 @@
       "passwordLength": "La password del WiFi deve avere da 8 a 63 caratteri. Lasciala vuota per una rete senza password."
     },
     "scan": "Cerca le reti",
-    "scanning": "Ricerca delle reti WiFi, fino a 15 secondi...",
+    "scanning": "Ricerca delle reti WiFi in corso: ci vogliono fino a 15 secondi...",
     "noNetworks": "Zenit non trova reti. Scrivi qui sotto il nome della tua.",
     "networks": "Reti trovate da Zenit",
     "networkSecure": {
@@ -122,9 +122,9 @@
     "showPassword": "Mostra la password",
     "passwordHint": "Lasciala vuota se la rete non ha una password.",
     "connect": "Connetti Zenit a questa rete",
-    "connecting": "Connessione in corso, fino a 30 secondi. Lascia collegato il cavo USB.",
-    "connectedAs": "Connesso come {{hostname}}.local. Apri {{address}} sul telefono o sul computer per controllare Zenit via WiFi.",
-    "connected": "Connesso. Zenit è sul tuo WiFi."
+    "connecting": "Connessione in corso: ci vogliono fino a 30 secondi. Lascia collegato il cavo USB.",
+    "connectedAs": "Connesso con il nome {{hostname}}.local. Apri {{address}} sul telefono o sul computer per controllare Zenit via WiFi.",
+    "connected": "Zenit è connesso al tuo WiFi."
   },
   "firmware": {
     "title": "Firmware",
@@ -148,9 +148,9 @@
       "no_network": "Zenit non è connesso al WiFi e non ha potuto cercare aggiornamenti.",
       "no_time": "Zenit non conosce ancora l'ora e non ha potuto cercare aggiornamenti. Riprova tra un minuto.",
       "unreachable": "Zenit non riesce a raggiungere il sito degli aggiornamenti. Controlla la connessione a internet.",
-      "not_published": "Sul sito del progetto non è ancora pubblicato un firmware. Non c'è nulla da installare.",
-      "tls_error": "Zenit non riconosce il certificato di sicurezza del sito degli aggiornamenti e non ha scaricato nulla.",
-      "bad_manifest": "Le informazioni sull'aggiornamento nel sito non sono valide. Zenit non ha scaricato nulla.",
+      "not_published": "Sul sito del progetto non c'è ancora un firmware da installare.",
+      "tls_error": "Zenit non considera affidabile il certificato di sicurezza del sito degli aggiornamenti e non ha scaricato nulla.",
+      "bad_manifest": "Le informazioni sull'aggiornamento presenti sul sito non sono valide. Zenit non ha scaricato nulla.",
       "bad_download": "Il file scaricato è danneggiato. Zenit non l'ha installato e non è cambiato nulla.",
       "flash_error": "Zenit non è riuscito a scrivere il nuovo firmware. Non è cambiato nulla."
     },
@@ -162,7 +162,7 @@
       "downloadingApp": "Download della nuova app...",
       "downloadingAppPercent": "Download della nuova app: {{progress}}%",
       "verifying": "Controllo del file scaricato...",
-      "restarting": "Riavvio con la nuova versione...",
+      "restarting": "Riavvio per passare alla nuova versione...",
       "unknown": "Zenit è occupato con l'aggiornamento ({{state}})."
     },
     "updatesOff": "Gli aggiornamenti sono disattivati. Zenit non cerca nuove versioni del firmware. Puoi attivarli nelle Impostazioni avanzate.",
@@ -171,9 +171,9 @@
     "versionAvailable": "È disponibile la versione {{version}}.",
     "lastChecked": "Ultimo controllo: {{time}}.",
     "downloadProgress": "Avanzamento del download",
-    "trial": "Questo firmware è in prova. Tra poco Zenit conferma che funziona. Fino ad allora non ne installa altri.",
+    "trial": "Zenit sta provando questo firmware. Finché non avrà verificato che funziona, non ne installerà altri.",
     "rolledBack": "La versione {{version}} non ha funzionato su questo Zenit, che è tornato alla versione precedente.",
-    "skipped": "La versione {{version}} è stata esclusa e non viene installata da sola.",
+    "skipped": "La versione {{version}} è stata esclusa: Zenit non la installa da solo.",
     "needsWifi": "Zenit ha bisogno del WiFi per cercare e installare aggiornamenti.",
     "checkNow": "Controlla ora",
     "installButton": "Installa {{version}}",
@@ -183,17 +183,17 @@
       "titleAnyway": "Installare comunque la versione {{version}}?",
       "confirm": "Installa",
       "confirmAnyway": "Installa comunque",
-      "warning": "Questa versione non ha funzionato su questo Zenit, che è tornato alla precedente. Potrebbe succedere ancora. In quel caso Zenit torna di nuovo alla versione precedente da solo.",
-      "text": "Zenit scarica il nuovo firmware e si riavvia. La luce si spegne per un momento, poi torna ad accendersi piano. Lascia Zenit alimentato finché non è di nuovo pronto: ci vuole circa un minuto."
+      "warning": "Questa versione non ha funzionato su questo Zenit, che è tornato alla precedente. Potrebbe succedere di nuovo: in quel caso Zenit tornerà da solo alla versione precedente.",
+      "text": "Zenit scarica il nuovo firmware e si riavvia. La luce si spegne per un momento, poi si riaccende gradualmente. Non togliere la corrente a Zenit finché non è di nuovo pronto: ci vuole circa un minuto."
     }
   },
   "webApp": {
     "title": "App su Zenit",
     "states": {
-      "ok": "Zenit ha l'app pronta per i telefoni e i computer sul tuo WiFi.",
+      "ok": "L'app è già su Zenit, pronta per i telefoni e i computer connessi al tuo WiFi.",
       "installing": "Zenit sta installando una nuova versione dell'app.",
       "missing": "Zenit non ha una copia dell'app. La installerà da solo appena possibile.",
-      "incompatible": "L'app su Zenit non è adatta al suo firmware. Zenit ne installerà una adatta da solo."
+      "incompatible": "L'app su Zenit non è compatibile con il suo firmware. Zenit ne installerà da solo una versione compatibile."
     },
     "unknownState": "L'app su Zenit è in uno stato che questa pagina non conosce ({{state}}).",
     "results": {
@@ -201,14 +201,14 @@
       "up_to_date": "Zenit ha l'ultima versione dell'app.",
       "available": "È disponibile una nuova versione dell'app.",
       "installed": "La nuova versione dell'app è stata installata. Le pagine aperte all'indirizzo di Zenit la caricano da sole.",
-      "incompatible": "C'è una versione più recente dell'app, ma richiede un firmware più recente. Zenit tiene quella che ha.",
+      "incompatible": "C'è una versione più recente dell'app, ma richiede un firmware più recente. Zenit continua a usare l'app che ha già.",
       "no_network": "Zenit non è connesso al WiFi e non ha potuto cercare una nuova versione dell'app.",
       "no_time": "Zenit non conosce ancora l'ora e non ha potuto cercare una nuova versione dell'app. Riprova tra un minuto.",
       "unreachable": "Zenit non riesce a raggiungere il sito degli aggiornamenti. Controlla la connessione a internet.",
-      "not_published": "Sul sito del progetto non è ancora pubblicata un'app. Non c'è nulla da installare.",
-      "tls_error": "Zenit non riconosce il certificato di sicurezza del sito degli aggiornamenti e non ha scaricato nulla.",
-      "bad_manifest": "Le informazioni sull'aggiornamento dell'app nel sito non sono valide. Zenit non ha scaricato nulla.",
-      "bad_download": "Il file dell'app scaricato è danneggiato. Zenit non l'ha conservato.",
+      "not_published": "Sul sito del progetto non c'è ancora un'app da installare.",
+      "tls_error": "Zenit non considera affidabile il certificato di sicurezza del sito degli aggiornamenti e non ha scaricato nulla.",
+      "bad_manifest": "Le informazioni sull'aggiornamento dell'app presenti sul sito non sono valide. Zenit non ha scaricato nulla.",
+      "bad_download": "Il file scaricato è danneggiato. Zenit l'ha scartato.",
       "flash_error": "Zenit non è riuscito a scrivere la nuova versione dell'app."
     },
     "unknownResult": "L'ultimo controllo ha dato un risultato che l'app non conosce ({{result}}).",
@@ -223,16 +223,16 @@
     "install": {
       "title": "Installare la versione {{version}} dell'app?",
       "confirm": "Installa",
-      "text": "Zenit scarica la nuova app e lascia la luce com'è. Non si riavvia. Al termine, le pagine aperte all'indirizzo di Zenit la caricano di nuovo da sole."
+      "text": "Zenit scarica la nuova app e lascia la luce com'è. Non si riavvia. Al termine, le pagine aperte all'indirizzo di Zenit si ricaricano da sole."
     }
   },
   "settings": {
     "title": "Impostazioni degli aggiornamenti",
     "modeLegend": "Quando esce una nuova versione",
     "modes": {
-      "off": "Disattivati",
-      "notify": "Solo avvisi",
-      "automatic": "Installazione automatica"
+      "off": "Non fare nulla",
+      "notify": "Avvisami",
+      "automatic": "Installala in automatico"
     },
     "modeHints": {
       "off": "Zenit non cerca nuove versioni del firmware.",
@@ -244,7 +244,7 @@
     "updateFirmwareHint": "Disattiva questa opzione per tenere il firmware attuale, qualunque sia la scelta qui sopra.",
     "updateWeb": "Aggiorna l'app su Zenit",
     "updateWebHint": "Disattiva questa opzione per tenere l'app attuale su Zenit, qualunque sia la scelta qui sopra.",
-    "checkHours": "Cerca aggiornamenti",
+    "checkHours": "Ogni quanto cercare aggiornamenti",
     "every_one": "Ogni ora",
     "every_many": "Ogni {{count}} ore",
     "every_other": "Ogni {{count}} ore",
@@ -254,7 +254,7 @@
       "until": "Alle",
       "anyTime": "A qualsiasi ora.",
       "range": "Dalle {{from}} alle {{to}}.",
-      "pastMidnight": "Dalle {{from}} alle {{to}} (oltre la mezzanotte).",
+      "pastMidnight": "Dalle {{from}} alle {{to}} del giorno dopo.",
       "summary": "{{window}} Zenit installa automaticamente il nuovo firmware solo in questa fascia oraria. Se i due orari coincidono, può installarlo a qualsiasi ora.",
       "problem": "Scegli due orari validi, per esempio 03:00."
     }
@@ -263,13 +263,13 @@
     "title": "Ora",
     "zone": "Fuso orario: {{zone}}",
     "rawSummary": "Inserisci un fuso orario POSIX",
-    "rawLabel": "Testo del fuso orario",
+    "rawLabel": "Fuso orario POSIX",
     "rawHint": "Per esperti: un fuso orario POSIX come CET-1CEST,M3.5.0,M10.5.0/3.",
     "timezoneProblem": "Usa da 1 a {{max}} lettere, numeri o simboli, senza spazi.",
     "server": "Server dell'ora",
     "serverHint": "È il server da cui Zenit prende l'ora. Quello predefinito va bene quasi sempre.",
     "ntpServerProblem": "Usa da 1 a {{max}} lettere, numeri, punti o trattini, per esempio pool.ntp.org.",
-    "syncHours": "Controlla l'ora",
+    "syncHours": "Ogni quanto sincronizzare l'ora",
     "offer": {
       "title": "Fuso orario",
       "posix": "Zenit usa il fuso orario {{posix}}.",
@@ -278,9 +278,9 @@
     },
     "search": {
       "label": "Cerca un fuso orario",
-      "hint": "Scrivi una città o un paese, poi scegli. Zenit cambia subito.",
+      "hint": "Scrivi una città o un paese, poi scegli il fuso orario. Zenit lo usa subito.",
       "list": "Fusi orari",
-      "none": "Nessun fuso orario trovato. Prova una città vicina o il paese.",
+      "none": "Nessun fuso orario trovato. Prova con una città vicina o con il paese.",
       "found_one": "{{count}} fuso orario trovato.",
       "found_many": "{{count}} fusi orari trovati.",
       "found_other": "{{count}} fusi orari trovati."
@@ -289,8 +289,8 @@
   "access": {
     "title": "Accesso via WiFi",
     "login": "Accesso con token",
-    "loginHint": "Senza questa opzione, chiunque sia sul tuo WiFi può controllare Zenit.",
-    "loginOn": "I telefoni e i computer sul tuo WiFi inseriscono il token una volta, quando si connettono. Il token non passa sulla rete.",
+    "loginHint": "Senza questa opzione, chiunque sia connesso al tuo WiFi può controllare Zenit.",
+    "loginOn": "Su ogni telefono e computer il token va inserito una volta, al momento della connessione. Il token non viene inviato sulla rete.",
     "usbNote": "Il token si vede solo con il cavo USB. Serve il cavo USB anche per crearne uno nuovo.",
     "token": "Token",
     "hideToken": "Nascondi il token",
@@ -314,17 +314,17 @@
     "title": "Manutenzione",
     "reset": {
       "title": "Ripristina le impostazioni iniziali",
-      "text": "Riporta tutte le impostazioni a quelle iniziali di Zenit.",
+      "text": "Riporta Zenit alle impostazioni iniziali.",
       "button": "Ripristina le impostazioni iniziali",
       "dialogTitle": "Ripristinare le impostazioni iniziali?",
       "confirm": "Ripristina",
-      "dialogText": "Tutte le impostazioni tornano a quelle iniziali. La luce torna all'aspetto iniziale. Zenit dimentica anche la rete WiFi e crea un nuovo token.",
+      "dialogText": "Tutte le impostazioni tornano ai valori iniziali, compreso l'aspetto della luce. Zenit dimentica anche la rete WiFi e crea un nuovo token.",
       "needsUsb": "Per ripristinare serve un cavo USB. Connettiti via USB.",
-      "everySetting": "Tutte le impostazioni tornano a quelle iniziali e i tuoi preferiti vengono sostituiti dai due già pronti. La luce torna all'aspetto iniziale.",
+      "everySetting": "Tutte le impostazioni tornano ai valori iniziali, compreso l'aspetto della luce. I tuoi preferiti vengono sostituiti dai due già pronti.",
       "wifiKept": "Zenit resta sulla tua rete WiFi e tiene lo stesso token.",
-      "loginOff": "Si disattiva anche l'accesso con token, come su uno Zenit nuovo: chiunque sia sul tuo WiFi può controllarlo finché non riattivi l'accesso.",
+      "loginOff": "Si disattiva anche l'accesso con token, come su uno Zenit nuovo: chiunque sia connesso al tuo WiFi può controllarlo finché non riattivi l'accesso.",
       "forgetWifi": "Dimentica anche la rete WiFi",
-      "forgetWarning": "Zenit esce dalla tua rete WiFi: dovrai configurarla di nuovo con il cavo USB. Cambia anche il token: quello vecchio smette di funzionare e ogni telefono o computer che accede a Zenit avrà bisogno di quello nuovo.",
+      "forgetWarning": "Zenit esce dalla tua rete WiFi: per riconnetterlo servirà il cavo USB. Anche il token cambia: quello vecchio smette di funzionare e su ogni telefono o computer servirà quello nuovo.",
       "forgetNeedsUsb": "Per far dimenticare a Zenit anche la rete WiFi, collegalo con il cavo USB."
     },
     "servedNote": "Per installare il firmware via USB serve una pagina su internet: il browser lo permette solo lì. Apri la pagina del progetto su un computer con Chrome o Edge e collega Zenit con il cavo USB. Da qui puoi aggiornarlo via WiFi."
@@ -334,15 +334,15 @@
     "keepPlugged": "Lascia collegato il cavo USB finché l'installazione non è finita.",
     "loading": "Caricamento del programma di installazione...",
     "done": "Fine",
-    "version": "Installa la versione {{version}} tramite cavo USB.",
-    "latest": "Installa l'ultima versione del firmware tramite cavo USB.",
+    "version": "Installazione della versione {{version}} tramite cavo USB.",
+    "latest": "Installazione dell'ultima versione del firmware tramite cavo USB.",
     "settingsKept": "Le tue impostazioni restano, a meno che tu non scelga di cancellare tutto.",
     "button": "Installa o aggiorna il firmware",
     "dialog": {
       "title": "Prima di collegare il cavo",
       "confirm": "Continua",
-      "unplugged": "L'alimentatore della luce è staccato dalla presa",
-      "warning": "Stacca dalla presa l'alimentatore della luce prima di collegare il cavo USB. Non collegare mai insieme il cavo USB e l'alimentatore della luce.",
+      "unplugged": "Il cavo di alimentazione di Zenit è scollegato",
+      "warning": "Scollega il cavo di alimentazione di Zenit prima di collegare Zenit al computer via USB. Non usare mai i due cavi insieme.",
       "text": "Le tue impostazioni restano. Il programma di installazione permette anche di cancellare tutto: scegli questa opzione solo se Zenit non funziona bene.",
       "stuck": "La porta USB è ancora occupata. Scollega il cavo USB, ricollegalo e ricarica questa pagina."
     },

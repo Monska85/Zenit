@@ -28,13 +28,13 @@
   },
   "theme": {
     "legend": "Tema",
-    "system": "Come sul dispositivo",
+    "system": "Tema di sistema",
     "light": "Chiaro",
     "dark": "Scuro"
   },
   "language": {
     "legend": "Lingua",
-    "system": "Come sul dispositivo"
+    "system": "Lingua del browser"
   },
   "lost": {
     "restarting": "Zenit si sta riavviando. Si riconnette da solo tra pochi secondi.",
@@ -55,7 +55,7 @@
     "reload": "Ricarica"
   },
   "framed": {
-    "text": "L'app Zenit funziona solo nella sua scheda del browser, non dentro un'altra pagina.",
+    "text": "L'app Zenit funziona solo in una scheda del browser tutta sua, non dentro un'altra pagina.",
     "open": "Apri l'app Zenit in una nuova scheda"
   }
 }

@@ -262,7 +262,7 @@ test("the Italian page", async ({ page }) => {
   await page.getByRole("radio", { name: "Cielo boreale" }).check({ force: true });
   await expect(page.getByTestId("counts")).toContainText("Costellazioni: Orione, Orsa Maggiore");
   // The coordinates use the language's decimal separator
-  await page.getByRole("radio", { name: "Il cielo di una data e di un luogo" }).check({ force: true });
+  await page.getByRole("radio", { name: "Cielo per luogo e data" }).check({ force: true });
   await setPoint(page, "41,9", "12.5");
   await expect(page.getByTestId("latitude")).toHaveValue("41,9000");
 });
