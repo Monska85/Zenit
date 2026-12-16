@@ -34,7 +34,7 @@
     "default": "La mia luce",
     "hint": "Fino a {{max}} caratteri.",
     "empty": "Dai un nome al preferito.",
-    "badCharacter": "Zenit non può salvare uno dei caratteri di questo nome. Prova con lettere, numeri e spazi.",
+    "badCharacter": "Questo nome contiene un carattere che Zenit non può salvare. Prova con lettere, numeri e spazi.",
     "tooLong": "Usa al massimo {{max}} caratteri.",
     "taken": "Hai già un preferito chiamato {{name}}. Scegli un altro nome."
   },
@@ -43,18 +43,18 @@
   },
   "full": {
     "title": "Hai raggiunto il limite dei preferiti",
-    "body": "Zenit può tenere fino a {{max}} preferiti. Scegline uno da sostituire con questa luce, oppure eliminane uno da Modifica.",
+    "body": "Puoi salvare fino a {{max}} preferiti. Scegline uno da sostituire con questa luce, oppure tocca Modifica per eliminarne uno.",
     "legend": "Preferito da sostituire"
   },
   "edit": {
     "title": "Modifica i preferiti"
   },
   "sheet": {
-    "useNow": "Usa la luce attuale",
-    "useNowHint": "{{name}} mostrerà la luce che vedi adesso.",
+    "useNow": "Salva qui la luce attuale",
+    "useNowHint": "La luce che vedi adesso verrà salvata al posto di quella in {{name}}.",
     "start": "Usa all'accensione",
-    "startHint": "Zenit mostra {{name}} quando riceve corrente e quando accendi la luce.",
-    "startHolder": "Ora Zenit si accende usando {{name}}. Se scegli questo, verrà sostituito.",
+    "startHint": "Zenit si accende con {{name}} quando riceve corrente e quando accendi la luce.",
+    "startHolder": "Ora Zenit si accende con {{name}}. Se attivi questa opzione, userà invece questo preferito.",
     "deleteTitle": "Eliminare {{name}}?",
     "deleteQuestion": "Puoi salvare un nuovo preferito quando vuoi."
   }
