@@ -58,6 +58,31 @@ test("the page loads with no outside request and asks for a place", async ({ pag
   expect(outside).toEqual([]);
 });
 
+test("links the full model under the introduction, in sight at once, and in the Download card", async ({ page }) => {
+  const { outside } = await open(page);
+  const button = page.getByRole("link", { name: "Get the other parts on Printables" });
+  const sentence = page.getByRole("link", { name: "other parts of Zenit", exact: true });
+  for (const link of [button, sentence]) {
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://www.printables.com/model/1934220-zenit-light-projector-christmas-and-constellations",
+    );
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  await expect(page.getByText("This is only the dome: the other parts of Zenit are on Printables.")).toBeVisible();
+  for (const size of [
+    { width: 360, height: 640 },
+    { width: 1280, height: 720 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(button).toBeInViewport({ ratio: 1 });
+  }
+  // The links are not followed: nothing is asked of Printables
+  expect(outside).toEqual([]);
+});
+
 test("the search suggests cities of the list, with the keyboard", async ({ page }) => {
   await open(page);
   const search = page.getByTestId("city-search");
@@ -143,8 +168,8 @@ test("the map opened with no place asks for a click to choose the point", async 
   await page.getByTestId("show-map").click();
   await expect(page.getByTestId("map-hint")).toHaveText("Click the map to choose the point.");
   await expect.poll(() => tiles.length).toBeGreaterThan(0);
-  const box = (await page.getByTestId("map").boundingBox())!;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // The middle of the map, scrolled into view first
+  await page.getByTestId("map").click();
   await expect(page.getByTestId("latitude")).not.toHaveValue("");
   await expect(page.getByTestId("map-hint")).toHaveText("Click the map or drag the marker to move the point.");
 });

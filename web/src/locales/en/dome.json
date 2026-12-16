@@ -1,7 +1,12 @@
 {
   "title": "Star dome",
   "heading": "Make your star dome",
-  "intro": "Pick a place, a date and a time: see the sky your Zenit will show on the ceiling, then download the dome, ready to print.",
+  "intro": "Zenit is a 3D-printed lamp that projects the stars on your ceiling. Make its dome here, with the sky of the place and date you choose.",
+  "model": {
+    "button": "Get the other parts on Printables",
+    "onlyDome": "This is only the dome: the {{parts}} are on Printables.",
+    "parts": "other parts of Zenit"
+  },
   "menu": "Theme and language",
   "failure": "This page could not show the generator. Reload it to start again.",
   "sky": {

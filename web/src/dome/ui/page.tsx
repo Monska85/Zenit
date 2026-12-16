@@ -3,9 +3,10 @@
 // The generator's page (docs/web/dome-generator-v1.md#the-page): the inputs on the left, the preview and the download
 // on the right on a wide screen, one column on a phone. Nothing the person enters is stored or put in the address.
 
-import { Sparkles } from "lucide-react";
+import { ExternalLink, Sparkles } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "../../ui/components/button";
 import { Card, CardTitle } from "../../ui/components/card";
 import { ChoiceGroup } from "../../ui/components/choice";
 import { Slider } from "../../ui/components/slider";
@@ -32,6 +33,7 @@ import { DownloadPanel } from "./download";
 import { Fold } from "./fold";
 import { formatNumber } from "./i18n";
 import { DomeMenu } from "./menu";
+import { MODEL_LINK } from "./model-link";
 import { PlaceField, type Place } from "./place";
 import { Preview, type MoonOff } from "./preview";
 import { PrivacyNote, Sources } from "./privacy";
@@ -218,6 +220,12 @@ export function DomePage() {
       <main className="flex flex-col gap-4">
         <h1 className="text-2xl font-semibold">{t("heading")}</h1>
         <p className="text-base">{t("intro")}</p>
+        <Button asChild variant="outline" className="self-start">
+          <a {...MODEL_LINK}>
+            {t("model.button")}
+            <ExternalLink aria-hidden className="size-5" />
+          </a>
+        </Button>
         {/* One column on a phone, in the order of the work (the sky, the place, the time, the preview, the text, the
             planets, the advanced settings, the download); two on a wide screen, with the preview and the download
             sticky on the right. Each column is "contents" on a phone, so its cards take their place by order. */}

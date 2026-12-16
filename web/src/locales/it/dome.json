@@ -1,7 +1,12 @@
 {
   "title": "Cupola stellata",
   "heading": "Crea la tua cupola stellata",
-  "intro": "Scegli un luogo, una data e un'ora: guarda il cielo che il tuo Zenit mostrerà sul soffitto, poi scarica la cupola, pronta da stampare.",
+  "intro": "Zenit è una lampada stampata in 3D che proietta le stelle sul soffitto. Crea qui la sua cupola, con il cielo del luogo e della data che scegli.",
+  "model": {
+    "button": "Trova le altre parti su Printables",
+    "onlyDome": "Questa è solo la cupola: le {{parts}} sono su Printables.",
+    "parts": "altre parti di Zenit"
+  },
   "menu": "Tema e lingua",
   "failure": "Questa pagina non è riuscita a mostrare il generatore. Ricaricala per ricominciare.",
   "sky": {
