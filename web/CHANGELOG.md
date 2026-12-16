@@ -2,6 +2,18 @@
 
 All notable changes to the web app are listed here, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release-please writes a section for each release from the commits on `main` that touch `web/`.
 
+## [1.5.0](https://github.com/Monska85/Zenit/compare/web-v1.4.0...web-v1.5.0) (2026-12-16)
+
+
+### Added
+
+* **web:** link the full model from the star dome page ([#50](https://github.com/Monska85/Zenit/issues/50)) ([e262f23](https://github.com/Monska85/Zenit/commit/e262f23b21bab6c5fb1a57bab7728cc7db42fa98))
+
+
+### Fixed
+
+* **web:** improve the italian wording ([#52](https://github.com/Monska85/Zenit/issues/52)) ([5bd4c94](https://github.com/Monska85/Zenit/commit/5bd4c9410d07d90b074d29701c03b65babb58220))
+
 ## [1.4.0](https://github.com/Monska85/Zenit/compare/web-v1.3.0...web-v1.4.0) (2026-12-13)
 
 
