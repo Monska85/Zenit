@@ -12,8 +12,10 @@ import {
   AlertDialogTitle,
 } from "../../ui/components/alert-dialog";
 import { Button } from "../../ui/components/button";
+import { Sentence, slot } from "../../ui/components/sentence";
 import { DomeBuilder, type BuildRequest, type BuildStep, type WorkerLike } from "../page/builder";
 import { formatNumber } from "./i18n";
+import { MODEL_LINK } from "./model-link";
 
 const makeWorker = (): WorkerLike =>
   new Worker(new URL("../worker.ts", import.meta.url), { type: "module" }) as unknown as WorkerLike;
@@ -128,6 +130,18 @@ export function DownloadPanel({
         </p>
       )}
       <p className="text-sm text-muted-foreground">{t("download.print")}</p>
+      <p className="text-sm">
+        <Sentence
+          text={t("model.onlyDome", { parts: slot("parts") })}
+          parts={{
+            parts: (
+              <a className="font-medium text-primary underline" {...MODEL_LINK}>
+                {t("model.parts")}
+              </a>
+            ),
+          }}
+        />
+      </p>
       <AlertDialog open={askMoon} onOpenChange={setAskMoon}>
         <AlertDialogContent>
           <AlertDialogTitle className="mb-2 text-lg font-semibold">{t("moon.dialogTitle")}</AlertDialogTitle>
