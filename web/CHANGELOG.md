@@ -2,6 +2,13 @@
 
 All notable changes to the web app are listed here, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Release-please writes a section for each release from the commits on `main` that touch `web/`.
 
+## [1.6.0](https://github.com/Monska85/Zenit/compare/web-v1.5.0...web-v1.6.0) (2026-12-17)
+
+
+### Added
+
+* **web:** add the printables app tag to the star dome page ([#53](https://github.com/Monska85/Zenit/issues/53)) ([42101a3](https://github.com/Monska85/Zenit/commit/42101a3397dc0e4384d2f693d02cd5f81256045e))
+
 ## [1.5.0](https://github.com/Monska85/Zenit/compare/web-v1.4.0...web-v1.5.0) (2026-12-16)
 
 
