@@ -58,6 +58,14 @@ test("the page loads with no outside request and asks for a place", async ({ pag
   expect(outside).toEqual([]);
 });
 
+test("the HTML the server returns carries the Printables app tag in its head", async ({ request }) => {
+  // Printables reads the page without running its scripts
+  const response = await request.get("/dome/");
+  expect(response.status()).toBe(200);
+  const head = (await response.text()).split("</head>")[0];
+  expect(head).toMatch(/<meta\s+name="printables:app"\s+content="https:\/\/www\.printables\.com\/app\/0739aZ1"\s*\/?>/);
+});
+
 test("links the full model under the introduction, in sight at once, and in the Download card", async ({ page }) => {
   const { outside } = await open(page);
   const button = page.getByRole("link", { name: "Get the other parts on Printables" });
