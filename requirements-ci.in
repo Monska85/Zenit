@@ -3,7 +3,7 @@
 # pip-compile --generate-hashes --strip-extras --no-emit-index-url --output-file=requirements-ci.txt requirements-ci.in
 # Dependabot updates both files.
 platformio==6.2.0
-clang-format==23.1.5
+clang-format==23.1.8
 
 # Clients of the command protocol (tools/zenit.py, tools/ws_bridge.py)
 pyserial==3.5
